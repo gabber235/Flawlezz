@@ -78,8 +78,13 @@ void main() {
     addTearDown(draft.dispose);
   });
 
-  Exchange turn(int order, String reply, {String request = 'Why?'}) =>
-      (order: order, request: request, question: null, reply: reply);
+  Exchange turn(int order, String reply, {String request = 'Why?'}) => (
+    order: order,
+    picture: null,
+    request: request,
+    question: null,
+    reply: reply,
+  );
 
   ScrollPosition page(WidgetTester t, String text) =>
       Scrollable.of(t.element(find.text(text))).position;
@@ -103,6 +108,7 @@ void main() {
       exchanges: const [
         (
           order: 0,
+          picture: null,
           request: '',
           reply: '',
           question: StudyQuestion(kind: 'number', prompt: 'When?', unit: 's'),

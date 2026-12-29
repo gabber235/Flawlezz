@@ -4,11 +4,14 @@ import 'dart:io';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:image/image.dart' as img;
 import 'package:learner/auth.dart';
 import 'package:learner/main.dart';
+import 'package:learner/picture.dart';
 import 'package:learner_ui/conversation.dart';
 import 'package:learner_ui/home.dart';
 import 'package:learner_ui/lesson.dart';
+import 'package:learner_ui/picture.dart';
 import 'package:learner_ui/question.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -97,7 +100,21 @@ void main() {
     var now = DateTime.utc(2026, 1, 1);
     Future<void> restart() async {
       await t.pumpWidget(const SizedBox());
-      await t.pumpWidget(Learner(auth: auth, now: () => now));
+      await t.pumpWidget(
+        Learner(
+          auth: auth,
+          now: () => now,
+          pictures: [
+            (
+              label: 'Choose a picture',
+              icon: Icons.image_outlined,
+              take: () => preparePicture(
+                img.encodePng(img.Image(width: 80, height: 60)),
+              ),
+            ),
+          ],
+        ),
+      );
     }
 
     // Socket I/O needs real time. Only the visit clock skips ahead.
@@ -446,6 +463,26 @@ void main() {
     );
     await tap('Home');
     await home(1);
+    // A picture without a word: prepared, uploaded, sent and loaded again.
+    await press('Add a picture or study material');
+    await tap('Choose a picture');
+    await until(
+      'the picture ready to send',
+      () => find.byTooltip('Remove picture').evaluate().isNotEmpty,
+    );
+    await tap('Send');
+    await home(2);
+    final shown = t
+        .widget<HomeStage>(find.byType(HomeStage))
+        .turns
+        .singleWhere((turn) => turn.picture != null);
+    expect(shown.text, isEmpty);
+    expect(find.byType(LearnerPicture), findsOneWidget);
+    expect(find.byTooltip('Remove picture'), findsNothing);
+    final loaded = await t.runAsync(() => http.get(Uri.parse(shown.picture!)));
+    final picture = img.decodeJpg(loaded!.bodyBytes)!;
+    expect((picture.width, picture.height), (80, 60));
+
     await menu('Connections', 'Manage connections');
     await tap('Sign out');
     await see('Send code');

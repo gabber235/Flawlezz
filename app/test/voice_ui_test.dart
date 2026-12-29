@@ -56,6 +56,7 @@ void main() {
     step: 1,
     speaker: Speaker.tutor,
     text: text,
+    picture: null,
     streaming: false,
     question: null,
     activity: null,
@@ -80,7 +81,13 @@ void main() {
   }) => LessonStage(
     payment: 'Trial',
     exchanges: const [
-      (order: 0, request: '', reply: 'Look at the ball.', question: null),
+      (
+        order: 0,
+        picture: null,
+        request: '',
+        reply: 'Look at the ball.',
+        question: null,
+      ),
     ],
     phase: phase,
     draft: draft,
@@ -398,7 +405,13 @@ void main() {
       LessonStage(
         payment: 'Trial',
         exchanges: const [
-          (order: 0, request: '', reply: 'Look.', question: null),
+          (
+            order: 0,
+            picture: null,
+            request: '',
+            reply: 'Look.',
+            question: null,
+          ),
         ],
         phase: LessonPhase.ready,
         draft: draft,

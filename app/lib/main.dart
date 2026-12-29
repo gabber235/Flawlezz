@@ -5,6 +5,7 @@ import 'package:learner_ui/covered.dart';
 import 'package:learner_ui/home.dart';
 import 'package:learner_ui/lesson_ink.dart';
 import 'package:learner_ui/passage.dart';
+import 'package:learner_ui/picture.dart';
 import 'package:learner_ui/sample.dart';
 import 'package:learner_ui/sign_in.dart';
 import 'package:learner_ui/sign_in_reveal.dart';
@@ -38,11 +39,15 @@ class Learner extends StatelessWidget {
     required this.auth,
     this.lessons,
     this.now = DateTime.now,
+    this.pictures,
     super.key,
   });
   final Auth? auth;
   final Lessons? lessons;
   final DateTime Function() now;
+
+  /// Where a picture can come from, on this device unless a test says so.
+  final List<PictureSource>? pictures;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -58,7 +63,7 @@ class Learner extends StatelessWidget {
     ),
     home: auth == null
         ? const _OfflineEntry()
-        : _Gate(auth!, lessons ?? Lessons(auth!), now),
+        : _Gate(auth!, lessons ?? Lessons(auth!), now, pictures),
   );
 }
 
@@ -153,7 +158,8 @@ Future<void> _chooseExperiment(BuildContext context) async {
 }
 
 class _Gate extends StatefulWidget {
-  const _Gate(this.auth, this.lessons, this.now);
+  const _Gate(this.auth, this.lessons, this.now, this.pictures);
+  final List<PictureSource>? pictures;
   final DateTime Function() now;
   final Lessons lessons;
   final Auth auth;
@@ -176,7 +182,7 @@ class _GateState extends State<_Gate> {
   late final models = ModelConnections(widget.auth);
   Connections? connections;
   String? provider;
-  String? rejectedDraft;
+  Unsent? rejectedDraft;
   HomeVisit? home;
 
   /// The lesson being left was finished. Kept until leaving has succeeded, so
@@ -497,10 +503,11 @@ class _GateState extends State<_Gate> {
       if (provider case final selected?) {
         final session = LessonSession(
           lessons: widget.lessons,
+          pictures: widget.pictures,
           provider: selected,
           threadId: threadId,
           title: title,
-          openingTopic: rejectedDraft,
+          opening: rejectedDraft,
           tutorFirst: tutorFirst,
           drafts: SceneDrafts(widget.auth, account!.id),
           onStarted: (id) => widget.auth.rememberLesson(account!.id, (
@@ -536,6 +543,7 @@ class _GateState extends State<_Gate> {
           },
           auth: widget.auth,
           lessons: widget.lessons,
+          pictures: widget.pictures,
           visit: visit,
           remembered: switch (chat) {
             (:final visit, :final said) when visit == home!.key => said,

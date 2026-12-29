@@ -72,7 +72,10 @@ void main() {
         contains(words),
       ),
     );
-    await expectLater(readSource(file(pdf([[], []]))), says('No text was found'));
+    await expectLater(
+      readSource(file(pdf([[], []]))),
+      says('No text was found'),
+    );
     await expectLater(
       readSource(file(ascii.encode('%PDF-1.4 nothing else'))),
       says('couldn’t be opened'),

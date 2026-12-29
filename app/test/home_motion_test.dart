@@ -15,6 +15,7 @@ Turn turn(
   step: mine ? 0 : 1,
   speaker: mine ? Speaker.learner : Speaker.tutor,
   text: text,
+  picture: null,
   streaming: streaming,
   question: null,
   activity: null,

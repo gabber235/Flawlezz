@@ -5,10 +5,11 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'equations.dart';
-import 'lesson.dart' show Exchange;
+import 'lesson.dart' show Answered, Exchange;
 import 'lesson_ink.dart';
 import 'lesson_key.dart';
 import 'observatory.dart';
+import 'picture.dart';
 import 'home_palette.dart';
 import 'study.dart';
 import 'sources.dart';
@@ -125,10 +126,11 @@ class _LessonPageState extends State<LessonPage> {
             turn.request.length <= 160 &&
             (widget.illustration != null || widget.question != null);
         final side = pageEdge(box.maxWidth, compact: widget.compact);
-        final words = turn.request.isEmpty
+        final words = !turn.answered
             ? null
             : _Words(
                 turn.request,
+                picture: turn.picture,
                 size: widget.compact
                     ? 16
                     : roomy
@@ -201,6 +203,7 @@ class _LessonPageState extends State<LessonPage> {
             !widget.compact &&
             art == null &&
             panel == null &&
+            turn.picture == null &&
             turn.request.length < 160;
         return Stack(
           children: [
@@ -336,8 +339,9 @@ class _LessonPageState extends State<LessonPage> {
 
 /// The learner's words, in their own hand.
 class _Words extends StatelessWidget {
-  const _Words(this.text, {required this.size});
+  const _Words(this.text, {required this.size, this.picture});
   final String text;
+  final String? picture;
   final double size;
 
   @override
@@ -354,14 +358,23 @@ class _Words extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsetsDirectional.only(start: 18),
-          child: Text(
-            text,
-            style: TextStyle(
-              fontFamily: Study.hand,
-              fontSize: size,
-              height: 1.38,
-              color: study.lavender,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (picture case final shown?) LearnerPicture(shown),
+              if (picture != null && text.isNotEmpty)
+                const SizedBox(height: 10),
+              if (text.isNotEmpty)
+                Text(
+                  text,
+                  style: TextStyle(
+                    fontFamily: Study.hand,
+                    fontSize: size,
+                    height: 1.38,
+                    color: study.lavender,
+                  ),
+                ),
+            ],
           ),
         ),
       ],

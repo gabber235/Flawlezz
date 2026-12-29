@@ -1,17 +1,23 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:learner_ui/composition/network/book.dart';
 import 'package:learner_ui/connection.dart';
 import 'package:learner_ui/keys.dart';
 import 'package:learner_ui/lesson.dart';
 import 'package:learner_ui/lesson_wrap.dart';
+import 'package:learner_ui/picture.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
 import 'lessons.dart';
 import 'network_lesson.dart';
+import 'picture.dart';
 import 'scene_draft.dart';
 import 'scene_session.dart';
+
+/// What the learner had ready when a lesson could not take it.
+typedef Unsent = ({String text, Uint8List? picture});
 
 /// One authenticated lesson. Supply a threadId to resume without starting one.
 class LessonSession extends StatefulWidget {
@@ -23,11 +29,12 @@ class LessonSession extends StatefulWidget {
     required this.onStarted,
     this.threadId,
     this.title,
-    this.openingTopic,
+    this.opening,
+    this.pictures,
     this.tutorFirst = false,
     this.scenes = configuredScenes,
     this.drafts,
-  }) : assert(threadId == null || openingTopic == null);
+  }) : assert(threadId == null || opening == null);
 
   final Future<void> Function(String threadId) onStarted;
   final Lessons lessons;
@@ -37,8 +44,11 @@ class LessonSession extends StatefulWidget {
   /// What the lesson is about, for its heading.
   final String? title;
 
-  /// A confirmed topic pre-fills the request. Only Send starts the lesson.
-  final String? openingTopic;
+  /// Pre-fills the request. Only Send starts the lesson.
+  final Unsent? opening;
+
+  /// Where a picture can come from, on this device unless a test says so.
+  final List<PictureSource>? pictures;
   final bool tutorFirst;
 
   /// Whether this lesson has a workbench. Without one nothing is fetched.
@@ -51,7 +61,7 @@ class LessonSession extends StatefulWidget {
   final void Function({
     required bool expired,
     required bool finished,
-    String? rejectedDraft,
+    Unsent? rejectedDraft,
   })
   onLeave;
 
@@ -62,8 +72,31 @@ class LessonSession extends StatefulWidget {
 enum _Unsaved { keep, discard }
 
 class _LessonSessionState extends State<LessonSession> {
-  late final draft = TextEditingController(text: widget.openingTopic);
+  late final draft = TextEditingController(text: widget.opening?.text);
+  late final picture = PictureDraft(
+    sources: [
+      if (widget.scenes == SceneMode.off) _drawing,
+      ...widget.pictures ?? pictureSources,
+    ],
+    held: switch (widget.opening?.picture) {
+      null => null,
+      final bytes => (bytes: bytes, upload: null, text: ''),
+    },
+  );
   late String? thread = widget.threadId;
+  late final PictureSource _drawing = (
+    label: 'Show my drawing',
+    icon: Icons.draw_outlined,
+    take: () async {
+      setState(() => drawn = false);
+      final page = await board.currentState?.show();
+      if (page == null) throw PictureFailure.blank;
+      return preparePicture(page);
+    },
+  );
+
+  /// The learner drew something that they have not shown yet.
+  bool drawn = false;
   StreamSubscription<List<Turn>>? feed;
   Future<void>? write;
   Timer? timeout;
@@ -93,7 +126,7 @@ class _LessonSessionState extends State<LessonSession> {
   bool asking = false;
 
   // Match a new learner row, even when two answers have identical text.
-  ({int after, String text})? pending;
+  ({int after, String text, String? picture})? pending;
   bool uncertain = false;
   bool retryReply = false;
 
@@ -128,12 +161,21 @@ class _LessonSessionState extends State<LessonSession> {
     feed?.cancel();
     scene?.dispose();
     draft.dispose();
+    picture.dispose();
     super.dispose();
   }
 
   /// Leaves on the learner's request, after saving the scene or asking.
   Future<void> _askToLeave() async {
     if (!active || settling) return;
+    // Leaving would throw away a picture that is still on its way.
+    if (write case final sending? when picture.held) {
+      setState(() => settling = true);
+      await sending;
+      if (!active) return;
+      setState(() => settling = false);
+      if (pending == null && picture.held) return;
+    }
     if (scene case final open? when open.unsaved) {
       setState(() => settling = true);
       final saved = await open.saveOrPause();
@@ -216,8 +258,8 @@ class _LessonSessionState extends State<LessonSession> {
         rejectedDraft:
             !expired &&
                 phase == LessonPhase.blocked &&
-                draft.text.trim().isNotEmpty
-            ? draft.text
+                (draft.text.trim().isNotEmpty || picture.held)
+            ? (text: draft.text, picture: picture.bytes)
             : null,
       );
     }
@@ -265,7 +307,8 @@ class _LessonSessionState extends State<LessonSession> {
     if (!active ||
         write != null ||
         phase != LessonPhase.ready ||
-        text.isEmpty) {
+        picture.reading ||
+        (text.isEmpty && !picture.held)) {
       return;
     }
     // A phone keyboard makes room for the reply.
@@ -282,6 +325,8 @@ class _LessonSessionState extends State<LessonSession> {
 
   Future<void> _submit(String text) async {
     try {
+      final shown = await picture.upload(text, widget.lessons.upload);
+      if (!active) return;
       thread ??= await widget.lessons.start(widget.provider);
       if (!active) return;
       if (feed == null) {
@@ -289,14 +334,29 @@ class _LessonSessionState extends State<LessonSession> {
         if (!active) return;
       }
       uncertain = finished = false;
-      pending = (after: exchanges.lastOrNull?.order ?? -1, text: text);
-      await widget.lessons.send(thread!, text);
+      pending = (
+        after: exchanges.lastOrNull?.order ?? -1,
+        text: text,
+        picture: shown?.url,
+      );
+      await widget.lessons.send(thread!, text, picture: shown?.name);
       if (!active) return;
       if (feed == null) {
         await _watch();
       } else if (pending != null && phase != LessonPhase.interrupted) {
         _waitForReply();
       }
+    } on PictureFailure catch (reason) {
+      // Nothing was sent, and the draft is still there to send.
+      if (!active) return;
+      pending = null;
+      if (reason == PictureFailure.gone) picture.forget();
+      // Without its updates the lesson must reconnect before it can send.
+      if (phase == LessonPhase.interrupted) return;
+      setState(() {
+        phase = LessonPhase.ready;
+        notice = reason.message;
+      });
     } on LessonRejection catch (reason) {
       if (!active) return;
       timeout?.cancel();
@@ -450,6 +510,7 @@ class _LessonSessionState extends State<LessonSession> {
         rows.add((
           order: turn.order,
           request: turn.text,
+          picture: turn.picture,
           reply: '',
           question: null,
         ));
@@ -457,6 +518,7 @@ class _LessonSessionState extends State<LessonSession> {
         rows.add((
           order: turn.order,
           request: '',
+          picture: null,
           reply: turn.text,
           question: turn.question,
         ));
@@ -465,6 +527,7 @@ class _LessonSessionState extends State<LessonSession> {
         rows.add((
           order: last.order,
           request: last.request,
+          picture: last.picture,
           question: turn.question ?? last.question,
           reply: [
             if (last.reply.isNotEmpty) last.reply,
@@ -484,9 +547,15 @@ class _LessonSessionState extends State<LessonSession> {
     activity = turns.lastOrNull?.activity;
     notice = null;
     if (pending case final sent?) {
-      if (rows.any((e) => e.order > sent.after && e.request == sent.text)) {
+      if (rows.any(
+        (e) =>
+            e.order > sent.after &&
+            e.request == sent.text &&
+            e.picture == sent.picture,
+      )) {
         // A delayed write can arrive after the draft became editable again.
         if (draft.text.trim() == sent.text) draft.clear();
+        picture.settle([sent.picture]);
         pending = null;
         uncertain = false;
       } else if (uncertain) {
@@ -520,6 +589,7 @@ class _LessonSessionState extends State<LessonSession> {
               diagram: boardTurn?.question?.diagram,
               setup: boardTurn?.question?.setup ?? NetworkSetup.explore,
               leave: _askToLeave,
+              onDrawn: () => setState(() => drawn = true),
               useResult:
                   phase == LessonPhase.ready && write == null && pending == null
                   ? (result) {
@@ -535,12 +605,16 @@ class _LessonSessionState extends State<LessonSession> {
       activity: activity,
       phase: write != null ? LessonPhase.sending : phase,
       draft: draft,
+      picture: picture,
+      drawing: drawn && board.currentState?.blank == false ? _drawing : null,
       send: _send,
       reconnect: _reconnect,
       leave: _goHome,
       finish: thread == null ? null : _finish,
       finishing: finishing,
-      notice: settling ? 'Saving your circuit before you leave…' : notice,
+      notice: settling && write == null
+          ? 'Saving your circuit before you leave…'
+          : notice,
       bench: switch (scene) {
         null => null,
         final open => SceneBench(

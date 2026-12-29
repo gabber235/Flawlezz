@@ -11,6 +11,7 @@ import 'lesson_page.dart';
 import 'lesson_sheet.dart';
 import 'lesson_wrap.dart';
 import 'observatory.dart';
+import 'picture.dart';
 import 'question.dart';
 import 'study.dart';
 import 'voice.dart';
@@ -20,9 +21,17 @@ import 'voice_text.dart';
 typedef Exchange = ({
   int order,
   String request,
+
+  /// Where the picture shown with [request] can be loaded from.
+  String? picture,
   String reply,
   StudyQuestion? question,
 });
+
+extension Answered on Exchange {
+  /// Whether the learner said or showed something to get this reply.
+  bool get answered => request.isNotEmpty || picture != null;
+}
 
 enum LessonPhase { ready, sending, connecting, writing, interrupted, blocked }
 
@@ -50,6 +59,8 @@ class LessonStage extends StatefulWidget {
     this.openNetwork,
     this.canvas,
     this.networkTurn,
+    this.picture,
+    this.drawing,
   });
 
   final String payment;
@@ -75,6 +86,12 @@ class LessonStage extends StatefulWidget {
   final ValueChanged<Exchange>? openNetwork;
   final CanvasBuilder? canvas;
   final int? networkTurn;
+
+  /// The picture that goes with the draft. Without it none can be added.
+  final PictureDraft? picture;
+
+  /// Adds what the learner just drew, while they have not shown it yet.
+  final PictureSource? drawing;
 
   @override
   State<LessonStage> createState() => _LessonStageState();
@@ -113,7 +130,8 @@ class _LessonStageState extends State<LessonStage> {
       widget.phase == LessonPhase.ready ||
       (_working && widget.phase != LessonPhase.sending);
 
-  bool get _unsent => widget.draft.text.trim().isNotEmpty;
+  bool get _unsent =>
+      widget.draft.text.trim().isNotEmpty || widget.picture?.held == true;
 
   @override
   void initState() {
@@ -200,7 +218,7 @@ class _LessonStageState extends State<LessonStage> {
   VoidCallback? get _wrapUp =>
       widget.finish == null ||
           widget.phase == LessonPhase.blocked ||
-          !widget.exchanges.skip(1).any((turn) => turn.request.isNotEmpty)
+          !widget.exchanges.skip(1).any((turn) => turn.answered)
       ? null
       : () {
           voice.silence();
@@ -274,6 +292,7 @@ class _LessonStageState extends State<LessonStage> {
             reply: widget.tutorFirst
                 ? 'Opening your lesson…'
                 : 'What would you like to learn?',
+            picture: null,
             question: null,
           );
       const chalk = Study.board();
@@ -307,6 +326,14 @@ class _LessonStageState extends State<LessonStage> {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (turn.picture case final shown?) ...[
+                      LearnerPicture(
+                        shown,
+                        width: phone ? 104 : 176,
+                        height: phone ? 78 : 132,
+                      ),
+                      const SizedBox(height: 8),
+                    ],
                     if (turn.request.isNotEmpty) ...[
                       Text(
                         turn.request,
@@ -847,7 +874,9 @@ class _LessonStageState extends State<LessonStage> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       // A lesson can also stop after the answer was sent.
-      if (_unsent) ...[
+      if (widget.picture case final picture?)
+        PictureTray(draft: picture, enabled: false),
+      if (widget.draft.text.trim().isNotEmpty) ...[
         TextField(
           readOnly: true,
           controller: widget.draft,
@@ -920,10 +949,23 @@ class _LessonStageState extends State<LessonStage> {
   }
 
   Widget _answerLine(Study study, bool compact, bool first, String? unit) {
-    final crowded = MicrophoneKey.crowd(context, voice);
+    final picture = widget.picture;
+    final narrow = MediaQuery.sizeOf(context).width < 620;
+    final crowded =
+        MicrophoneKey.crowd(context, voice) ||
+        // A phone has no room for the words between this many keys.
+        (picture != null &&
+            voice.available &&
+            MediaQuery.sizeOf(context).width < 480);
     final field = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (picture != null)
+          PictureTray(
+            draft: picture,
+            enabled: _writable,
+            size: compact ? 52 : 72,
+          ),
         CallbackShortcuts(
           bindings: {
             const SingleActivator(LogicalKeyboardKey.enter, shift: true):
@@ -988,6 +1030,30 @@ class _LessonStageState extends State<LessonStage> {
     );
     final keys = [
       if (widget.canvas != null) ?_readAloud(study, compact: true),
+      if (picture != null) ...[
+        if (widget.drawing case final drawing? when !narrow)
+          ListenableBuilder(
+            listenable: picture,
+            builder: (context, _) => picture.held || picture.reading
+                ? const SizedBox.shrink()
+                : TextButton.icon(
+                    onPressed: _writable ? () => picture.take(drawing) : null,
+                    style: TextButton.styleFrom(
+                      foregroundColor: _voiceAccent(study),
+                      minimumSize: const Size(48, 46),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                    ),
+                    icon: Icon(drawing.icon, size: 21),
+                    label: Text(drawing.label),
+                  ),
+          ),
+        PictureButton(
+          draft: picture,
+          color: _voiceAccent(study),
+          enabled: _writable,
+          marked: narrow && widget.drawing != null,
+        ),
+      ],
       IgnorePointer(
         ignoring: !_writable,
         child: MicrophoneKey(
@@ -1007,11 +1073,11 @@ class _LessonStageState extends State<LessonStage> {
               latest!.reply.isEmpty,
         )
       else
-        ValueListenableBuilder(
-          valueListenable: widget.draft,
-          builder: (context, value, _) {
+        ListenableBuilder(
+          listenable: Listenable.merge([widget.draft, picture]),
+          builder: (context, _) {
             final tooltip = first ? 'Send request' : 'Send answer';
-            final send = value.text.trim().isEmpty || voice.dictating
+            final send = !_unsent || voice.dictating || picture?.reading == true
                 ? null
                 : _send;
             if (widget.canvas != null) {

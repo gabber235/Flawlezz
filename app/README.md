@@ -53,7 +53,7 @@ The app exchanges a six-digit code for Better Auth’s `set-auth-token`, stores 
 
 After sign-in the app loads saved provider hints, the latest trial and the lesson logging preference. The logging switch saves immediately. A personal key is sent to Convex for encrypted storage. Saving it checks its shape only. Connections shows just the last four characters. Replace a key there or remove it after confirmation. An invite starts a budgeted trial. Neither path calls a model.
 
-Sign-in resumes an active lesson first. Otherwise, a single usable connection opens tutor home directly, including a personal key. With several connections the app uses the saved choice if available, or asks which to use. The greeting, replies and lessons use that connection. If a previously selected connection disappears and only one remains, the next visit uses the remaining one. Open the connection beside Flawlezz to check credit or switch providers. Switching asks for confirmation because it starts a new chat. **Manage connections** opens key, logging and credit settings and keeps the current draft. The book icon opposite opens **Notebook**, with Library, History and Memory. The paperclip lets you review study material before starting a separate lesson with it.
+Sign-in resumes an active lesson first. Otherwise, a single usable connection opens tutor home directly, including a personal key. With several connections the app uses the saved choice if available, or asks which to use. The greeting, replies and lessons use that connection. If a previously selected connection disappears and only one remains, the next visit uses the remaining one. Open the connection beside Flawlezz to check credit or switch providers. Switching asks for confirmation because it starts a new chat. **Manage connections** opens key, logging and credit settings and keeps the current draft. The book icon opposite opens **Notebook**, with Library, History and Memory. The paperclip adds a picture to your message, or lets you review study material before starting a separate lesson with it.
 
 Home subscribes to `home:messages` and `home:next` together. Send free text or tap an alternative to ask for a revised proposal. **Start** calls `home:startLesson` with the home thread and proposal ID. The app saves the pair before sending, so **Retry Start** checks the same lesson after a lost response or restart. A changed proposal requires another confirmation. The tutor opens the lesson. If home is unavailable, **Enter a lesson directly** opens a blank draft and **Send request** starts a manual lesson.
 
@@ -66,6 +66,12 @@ Open **Library** on Home and choose **Add material**. Paste your notes, choose a
 A PDF that is too long for one text opens **Choose pages** first. Each page keeps its number as a heading, so the tutor can refer to it. The app takes the text only: pictures, scanned pages and the layout of tables are left out, and a PDF with a password can't be opened. [PDFium](https://pub.dev/packages/pdfium_dart) does the reading and is downloaded, at a pinned checksum, during the build.
 
 **Study this** starts a lesson with the connection shown on the page. The full text goes to your AI provider on every turn, which can increase costs. Removing a book from the Library leaves a copy in lessons you already started. Model logs can also contain the text. You can turn off new logs in Connections.
+
+## Show your tutor a picture
+
+Add one picture to a message on Home or in a lesson, with or without words. On an iPhone you can also take a photo. The app turns it on this device into a JPEG of at most 1568 pixels on its longest side, which leaves out the place and time it was taken. It is uploaded when you send the message, and your AI provider receives it with the conversation. Tap a picture to see it large.
+
+In a lesson, **Show my drawing** adds everything on the open canvas page, whichever part of it is on screen. It appears once you draw something. Your tutor only sees a drawing that you send.
 
 ## Answer a question
 

@@ -21,6 +21,7 @@ const greeting = (
   step: 1,
   activity: null,
   question: null,
+  picture: null,
   streaming: false,
 );
 const plan = (
@@ -76,7 +77,7 @@ class Tutor extends LessonFixture {
   }
 
   @override
-  Future<void> sendHome(String threadId, String text) async {
+  Future<void> sendHome(String threadId, String text, {String? picture}) async {
     sends.add(text);
     home.add([
       greeting,
@@ -87,6 +88,7 @@ class Tutor extends LessonFixture {
         step: 0,
         activity: null,
         question: null,
+        picture: null,
         streaming: false,
       ),
       (
@@ -96,6 +98,7 @@ class Tutor extends LessonFixture {
         step: 1,
         activity: null,
         question: null,
+        picture: null,
         streaming: false,
       ),
     ]);
@@ -185,10 +188,7 @@ void main() {
     expect(find.text('Keep this draft'), findsOneWidget);
     expect(tutor.watches, 1);
     expect(tutor.opens, hasLength(1));
-    expect(
-      find.byTooltip('Study a file, pasted text or a saved book'),
-      findsOneWidget,
-    );
+    expect(find.byTooltip('Add a picture or study material'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('Notebook')));
     await t.pumpThroughConnection();
     for (final section in ['History', 'Library', 'Memory']) {
@@ -676,6 +676,7 @@ void main() {
         step: 0,
         activity: null,
         question: null,
+        picture: null,
         streaming: false,
       ),
       (
@@ -685,6 +686,7 @@ void main() {
         step: 1,
         activity: null,
         question: null,
+        picture: null,
         streaming: false,
       ),
     ]);

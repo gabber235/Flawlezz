@@ -5,6 +5,7 @@ import 'package:learner_ui/covered.dart';
 import 'package:learner_ui/home.dart';
 import 'package:learner_ui/history.dart';
 import 'package:learner_ui/keys.dart';
+import 'package:learner_ui/picture.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
@@ -12,11 +13,12 @@ import 'connections.dart';
 import 'lessons.dart';
 import 'library.dart';
 import 'memory.dart';
+import 'picture.dart';
 import 'visit.dart';
 
-/// What was said in a visit, and what the learner had typed but not sent.
-typedef HomeChat = ({List<Turn> turns, String draft});
-const HomeChat nothingSaid = (turns: [], draft: '');
+/// What was said in a visit, and what the learner had ready but not sent.
+typedef HomeChat = ({List<Turn> turns, String draft, HeldPicture? picture});
+const HomeChat nothingSaid = (turns: [], draft: '', picture: null);
 
 class HomeSession extends StatefulWidget {
   const HomeSession({
@@ -35,11 +37,15 @@ class HomeSession extends StatefulWidget {
     required this.onStarted,
     this.remembered = nothingSaid,
     this.remember,
+    this.pictures,
   });
 
   /// What this visit held when it was last on screen.
   final HomeChat remembered;
   final ValueChanged<HomeChat>? remember;
+
+  /// Where a picture can come from, on this device unless a test says so.
+  final List<PictureSource>? pictures;
 
   final Lessons lessons;
   final Auth auth;
@@ -62,6 +68,10 @@ class _HomeSessionState extends State<HomeSession> {
   late HomeVisit visit = widget.visit;
   late final AppLifecycleListener lifecycle;
   late final draft = TextEditingController(text: widget.remembered.draft);
+  late final picture = PictureDraft(
+    sources: widget.pictures ?? pictureSources,
+    held: widget.remembered.picture,
+  );
   StreamSubscription<List<Turn>>? feed;
   Timer? timeout;
   late List<Turn> turns = widget.remembered.turns;
@@ -96,7 +106,10 @@ class _HomeSessionState extends State<HomeSession> {
   bool savingLesson = false;
   bool retryReply = false;
   Future<void> queue = Future.value();
-  ({int after, String text})? sent;
+  ({int after, String text, String? picture})? sent;
+
+  /// A picture is on its way, which has a time limit of its own.
+  bool uploading = false;
   bool get active => mounted && !closing;
   bool get waiting =>
       !received ||
@@ -136,6 +149,7 @@ class _HomeSessionState extends State<HomeSession> {
     timeout?.cancel();
     feed?.cancel();
     draft.dispose();
+    picture.dispose();
     super.dispose();
   }
 
@@ -198,6 +212,7 @@ class _HomeSessionState extends State<HomeSession> {
           visit = HomeVisit.fresh(visit.provider, at);
         });
         draft.clear();
+        picture.clear();
         turns = [];
         sent = null;
         thread = null;
@@ -216,7 +231,11 @@ class _HomeSessionState extends State<HomeSession> {
 
   Future<void> _exit(VoidCallback done) async {
     closing = true;
-    widget.remember?.call((turns: turns, draft: draft.text));
+    widget.remember?.call((
+      turns: turns,
+      draft: draft.text,
+      picture: picture.picture,
+    ));
     await _stop();
     if (mounted) done();
   }
@@ -265,6 +284,7 @@ class _HomeSessionState extends State<HomeSession> {
   void _arm() {
     timeout?.cancel();
     timeout = Timer(const Duration(seconds: 60), () {
+      if (uploading) return _arm();
       if (received && sent == null && waiting) {
         _failedReply();
       } else {
@@ -304,12 +324,17 @@ class _HomeSessionState extends State<HomeSession> {
     if (!active) return;
     setState(() {
       turns = rows;
+      // Also when it was sent before this screen was last left.
+      if (picture.settle(rows.map((t) => t.picture)) case final words?) {
+        if (draft.text.trim() == words) draft.clear();
+      }
       if (sent case final pending?) {
         if (rows.any(
           (t) =>
               t.speaker == Speaker.learner &&
               t.order > pending.after &&
-              t.text == pending.text,
+              t.text == pending.text &&
+              t.picture == pending.picture,
         )) {
           if (draft.text.trim() == pending.text) draft.clear();
           sent = null;
@@ -333,15 +358,39 @@ class _HomeSessionState extends State<HomeSession> {
 
   void _send(String value) {
     final text = value.trim();
-    if (busy || waiting || interrupted || text.isEmpty) return;
+    if (busy ||
+        waiting ||
+        interrupted ||
+        picture.reading ||
+        (text.isEmpty && !picture.held)) {
+      return;
+    }
     if (!hasKeys) FocusScope.of(context).unfocus();
     draft.text = text;
-    sent = (after: turns.last.order, text: text);
+    final after = turns.last.order;
+    // Until it has an address, no message can be taken for this one.
+    sent = (after: after, text: text, picture: picture.held ? '' : null);
     notice = null;
     _arm();
     _run(() async {
       try {
-        await widget.lessons.sendHome(thread!, text);
+        uploading = picture.held;
+        final shown = await picture
+            .upload(text, widget.lessons.upload)
+            .whenComplete(() => uploading = false);
+        if (!active) return;
+        sent = (after: after, text: text, picture: shown?.url);
+        _arm();
+        await widget.lessons.sendHome(thread!, text, picture: shown?.name);
+      } on PictureFailure catch (reason) {
+        // Nothing was sent, and the draft is still there to send.
+        if (!active) return;
+        timeout?.cancel();
+        if (reason == PictureFailure.gone) picture.forget();
+        setState(() {
+          sent = null;
+          if (!interrupted) notice = reason.message;
+        });
       } on LessonRejection {
         sent = null;
         rethrow;
@@ -501,6 +550,7 @@ class _HomeSessionState extends State<HomeSession> {
             },
       turns: turns,
       draft: draft,
+      picture: picture,
       proposal: !pending || (busy && shown == visit.pending!.proposalId)
           ? proposal
           : null,

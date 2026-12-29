@@ -2,10 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'equations.dart';
 import 'home_palette.dart';
-import 'lesson.dart' show Exchange;
+import 'lesson.dart' show Answered, Exchange;
 import 'lesson_ink.dart';
 import 'lesson_key.dart';
 import 'lesson_notebook.dart';
+import 'picture.dart';
 import 'study.dart';
 
 /// How far finishing the lesson is.
@@ -30,8 +31,8 @@ class LessonWrap extends StatelessWidget {
     final study = Study.of(context);
     final answered = [
       for (final (i, turn) in exchanges.indexed)
-        if (exchanges.elementAtOrNull(i + 1)?.request case final answer?
-            when answer.isNotEmpty)
+        if (exchanges.elementAtOrNull(i + 1) case final answer?
+            when answer.answered)
           (question: askedIn(turn), answer: answer),
     ];
     final saving = finishing == Finishing.saving;
@@ -59,17 +60,26 @@ class LessonWrap extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 const SizedBox(height: 2),
-                Text(
-                  one.answer,
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: Study.hand,
-                    fontSize: 19,
-                    height: 1.35,
-                    color: study.lavender,
+                if (one.answer.picture case final shown?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4, bottom: 4),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: LearnerPicture(shown, width: 112, height: 84),
+                    ),
                   ),
-                ),
+                if (one.answer.request.isNotEmpty)
+                  Text(
+                    one.answer.request,
+                    maxLines: 4,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: Study.hand,
+                      fontSize: 19,
+                      height: 1.35,
+                      color: study.lavender,
+                    ),
+                  ),
               ],
             ),
           ),

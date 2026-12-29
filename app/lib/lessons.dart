@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dartvex/dartvex.dart';
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 import 'package:learner_ui/connection.dart' show Provider;
 import 'package:learner_ui/conversation.dart';
 import 'package:learner_ui/history.dart';
+import 'package:learner_ui/picture.dart' show PictureFailure, Upload;
 import 'package:learner_ui/question.dart';
 
 import 'auth.dart';
@@ -110,8 +113,39 @@ class Lessons {
     if (result is! bool) throw AuthFailure.unavailable;
   }
 
-  Future<void> sendHome(String threadId, String text) async {
-    await _mutation('home:send', {'threadId': threadId, 'text': text});
+  Future<void> sendHome(String threadId, String text, {String? picture}) async {
+    await _mutation('home:send', {
+      'threadId': threadId,
+      'text': text,
+      'picture': ?picture,
+    });
+  }
+
+  /// Hands over a JPEG and returns how to send it. An upload makes one
+  /// message, however often it is sent.
+  Future<Upload> upload(Uint8List picture) async {
+    try {
+      final request = http.Request('POST', _auth.site.resolve('/pictures'))
+        ..followRedirects = false
+        ..headers['Content-Type'] = 'image/jpeg'
+        ..headers['Authorization'] = 'Bearer ${await _auth.jwt()}'
+        ..bodyBytes = picture;
+      final response = await _auth.client
+          .send(request)
+          .then(http.Response.fromStream)
+          .timeout(const Duration(seconds: 60));
+      if (response.statusCode == 401) return await _auth.expire();
+      if (response.statusCode == 429) throw PictureFailure.tooMany;
+      if (jsonDecode(response.body) case {
+        'picture': final String name,
+        'url': final String url,
+      } when response.statusCode == 200 && name.isNotEmpty) {
+        return (name: name, url: url);
+      }
+    } on Exception catch (error) {
+      if (error == AuthFailure.expired || error is PictureFailure) rethrow;
+    }
+    throw PictureFailure.offline;
   }
 
   Stream<List<Turn>> watchHome(
@@ -125,8 +159,12 @@ class Lessons {
 
   /// A lost response can mean the message was saved. Check the subscription
   /// before offering another send. HTTP keeps writes out of socket replay.
-  Future<void> send(String threadId, String text) async {
-    await _mutation('lessons:send', {'threadId': threadId, 'text': text});
+  Future<void> send(String threadId, String text, {String? picture}) async {
+    await _mutation('lessons:send', {
+      'threadId': threadId,
+      'text': text,
+      'picture': ?picture,
+    });
   }
 
   /// The newest scene of the lesson, or null when none was saved.
@@ -313,13 +351,15 @@ class _Feed {
               for (final part in row['parts'] as List)
                 if (part case {'type': 'text', 'text': String text}) text,
             ].join('\n');
-      if (text.isEmpty && question == null) continue;
+      final picture = row['picture'] as String?;
+      if (text.isEmpty && question == null && picture == null) continue;
       final (order, step) = _position(row);
       _saved[(order, step)] = (
         order: order,
         step: step,
         speaker: speaker,
         text: text,
+        picture: picture,
         streaming: false,
         question: question,
         activity: activity,
@@ -397,6 +437,7 @@ class _Feed {
       turns[reply.position] = (
         speaker: Speaker.tutor,
         text: reply.text.toString(),
+        picture: null,
         streaming: true,
         question: null,
         activity: reply.activity,
@@ -411,6 +452,7 @@ class _Feed {
         () => (
           speaker: Speaker.tutor,
           text: '',
+          picture: null,
           streaming: true,
           order: order,
           step: step,

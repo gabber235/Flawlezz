@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:learner_ui/composition/engine.dart';
@@ -6,6 +7,7 @@ import 'package:learner_ui/composition/network/art.dart';
 import 'package:learner_ui/composition/network/book.dart';
 import 'package:learner_ui/composition/network/desk.dart';
 import 'package:learner_ui/composition/network/diagram.dart';
+import 'package:learner_ui/composition/network/snapshot.dart';
 import 'package:learner_ui/lesson_canvas.dart' show CanvasLeaving;
 import 'package:material_ui/material_ui.dart';
 
@@ -87,6 +89,7 @@ class NetworkLesson extends StatefulWidget {
     this.prompt,
     this.setup = NetworkSetup.explore,
     this.useResult,
+    this.onDrawn,
     this.inLesson = false,
   });
   final NetworkDraft? store;
@@ -94,9 +97,14 @@ class NetworkLesson extends StatefulWidget {
   final TutorDiagram? diagram;
   final String? prompt;
   final NetworkSetup setup;
-  final VoidCallback leave;
+
+  /// Completes once the lesson has closed, or when the learner stays.
+  final FutureOr<void> Function() leave;
   final bool inLesson;
   final ValueChanged<String>? useResult;
+
+  /// The learner changed something on the canvas.
+  final VoidCallback? onDrawn;
 
   @override
   State<NetworkLesson> createState() => NetworkLessonState();
@@ -122,6 +130,14 @@ class NetworkLessonState extends State<NetworkLesson> {
     // Direct entry gets a new lesson ID only after the first send.
     if (oldWidget.store == null && widget.store != null && dirty) _save();
   }
+
+  /// The page that is open as a PNG, or null while it is empty.
+  Future<Uint8List?> show() async {
+    final page = book?.current;
+    return page == null || !hasWork(page) ? null : await snapshot(page);
+  }
+
+  bool get blank => book == null || !hasWork(book!.current);
 
   Future<void> _open() async {
     if (book != null) {
@@ -202,7 +218,7 @@ class NetworkLessonState extends State<NetworkLesson> {
     if (leaving) return;
     const CanvasLeaving().dispatch(context);
     setState(() => leaving = true);
-    if (await settle()) return widget.leave();
+    if (await settle()) await widget.leave();
     if (mounted) setState(() => leaving = false);
   }
 
@@ -296,7 +312,10 @@ class NetworkLessonState extends State<NetworkLesson> {
                           ),
                     prompt: widget.prompt,
                     hint: hint,
-                    changed: _save,
+                    changed: () {
+                      _save();
+                      widget.onDrawn?.call();
+                    },
                     leave: finish,
                     useResult: widget.useResult,
                   ),

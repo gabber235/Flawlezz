@@ -83,7 +83,7 @@ class _Lessons extends Fake implements Lessons {
   }
 
   @override
-  Future<void> send(String threadId, String text) async {
+  Future<void> send(String threadId, String text, {String? picture}) async {
     expect(threadId, 'thread');
     sends.add(text);
     await sending?.future;
@@ -115,6 +115,7 @@ Turn request(int order, String text) => (
   text: text,
   activity: null,
   question: null,
+  picture: null,
   streaming: false,
   speaker: Speaker.learner,
 );
@@ -124,6 +125,7 @@ Turn reply(int order, String text, {bool live = false, int step = 1}) => (
   text: text,
   activity: null,
   question: null,
+  picture: null,
   streaming: live,
   speaker: Speaker.tutor,
 );
@@ -132,7 +134,7 @@ void main() {
   setUpAll(() => loadStageFonts('../packages/visual_kit/fonts'));
   late _Lessons lessons;
   bool? left, done;
-  String? carried;
+  Unsent? carried;
   Future<void> open(
     WidgetTester t, {
     bool resume = false,
@@ -167,7 +169,7 @@ void main() {
             scenes: scenes,
             drafts: drafts,
             threadId: resume ? 'thread' : null,
-            openingTopic: resume ? null : 'Shadows',
+            opening: resume ? null : (text: 'Shadows', picture: null),
             onStarted: onStarted ?? (_) async {},
             onLeave: ({required expired, required finished, rejectedDraft}) {
               done = finished;
@@ -245,6 +247,7 @@ void main() {
         text: '',
         activity: null,
         question: diagram,
+        picture: null,
         streaming: false,
         speaker: Speaker.tutor,
       ),
@@ -323,6 +326,7 @@ void main() {
           text: '',
           activity: null,
           question: exercise,
+          picture: null,
           streaming: false,
           speaker: Speaker.tutor,
         ),
@@ -430,6 +434,7 @@ void main() {
             step: 1,
             text: '',
             activity: null,
+            picture: null,
             streaming: false,
             speaker: Speaker.tutor,
             question: StudyQuestion.tryParse({
@@ -619,7 +624,7 @@ void main() {
         await t.tap(find.text('Choose a connection'));
         await t.pump();
         expect(left, false);
-        expect(carried, 'My answer');
+        expect(carried?.text, 'My answer');
         expect(lessons.starts, isEmpty);
         expect(lessons.watches, ['thread']);
         expect(lessons.sends, ['My answer']);

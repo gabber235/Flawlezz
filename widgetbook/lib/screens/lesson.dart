@@ -69,12 +69,14 @@ class _LessonPreviewState extends State<LessonPreview> {
                   (
                     order: 0,
                     question: null,
+                    picture: null,
                     request: 'How can I measure a tree without climbing it?',
                     reply:
                         'You have a metre stick and a sunny afternoon. What could you compare?',
                   ),
                   (
                     order: 1,
+                    picture: null,
                     request: 'The lengths of their shadows.',
                     question: switch (widget.frame) {
                       LessonFrame.choice => const StudyQuestion(

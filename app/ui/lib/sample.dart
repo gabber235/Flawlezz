@@ -74,10 +74,17 @@ class _SampleLessonState extends State<SampleLesson> {
   static Exchange _turn(int order, String request, String text, int step) {
     final split = text.lastIndexOf('\n\n');
     if (step == answers.length || split < 0) {
-      return (order: order, request: request, reply: text, question: null);
+      return (
+        order: order,
+        picture: null,
+        request: request,
+        reply: text,
+        question: null,
+      );
     }
     return (
       order: order,
+      picture: null,
       request: request,
       reply: text.substring(0, split),
       question: StudyQuestion(

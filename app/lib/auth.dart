@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:learner_ui/picture.dart' show PictureFailure;
 import 'package:learner_ui/connection.dart' show Provider;
 
 import 'visit.dart';
@@ -451,6 +452,8 @@ class Convex {
             throw HomeFailure.changed;
           case 'This lesson is not yours':
             throw LessonFailure.inaccessible;
+          case 'This picture is gone':
+            throw PictureFailure.gone;
           case 'You have no trial':
             throw LessonRejection.missingTrial;
           case 'Your trial has ended':

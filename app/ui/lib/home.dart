@@ -11,6 +11,7 @@ import 'keys.dart';
 import 'lesson_illustration.dart';
 import 'observatory.dart';
 import 'passage.dart';
+import 'picture.dart';
 import 'study.dart';
 import 'voice.dart';
 import 'voice_controls.dart';
@@ -129,6 +130,7 @@ class HomeStage extends StatefulWidget {
     this.memory,
     this.library,
     this.attach,
+    this.picture,
     this.balance,
     this.options = const {},
     this.switchTo,
@@ -147,6 +149,9 @@ class HomeStage extends StatefulWidget {
   final Map<String, String> options;
   final ValueChanged<String>? switchTo;
   final VoidCallback? attach;
+
+  /// The picture that goes with the draft. Without it none can be added.
+  final PictureDraft? picture;
   final List<Turn> turns;
   final TextEditingController draft;
   final Proposal? proposal;
@@ -201,7 +206,9 @@ class _HomeStageState extends State<HomeStage>
   /// Sending waits until dictation has stopped and can be checked.
   ValueChanged<String>? get _send {
     final send = widget.send;
-    if (send == null || _voice.dictating) return null;
+    if (send == null || _voice.dictating || widget.picture?.reading == true) {
+      return null;
+    }
     return (text) {
       _voice
         ..silence()
@@ -209,6 +216,12 @@ class _HomeStageState extends State<HomeStage>
       send(text);
     };
   }
+
+  bool get _unsent =>
+      widget.draft.text.trim().isNotEmpty || widget.picture?.held == true;
+
+  /// Everything the next message is made of.
+  Listenable get _answer => Listenable.merge([widget.draft, widget.picture]);
 
   /// Ends speech before [go] covers or replaces this screen.
   VoidCallback? _away(VoidCallback? go) => go == null
@@ -446,7 +459,22 @@ class _HomeStageState extends State<HomeStage>
                             if (widget.resume case final lesson?
                                 when box.maxHeight > 480)
                               _Resume(lesson, open: _away(lesson.open)),
-                            _composer(s, compact),
+                            // Large text over a keyboard can ask for more room
+                            // than there is.
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxHeight: math.max(
+                                  96,
+                                  box.maxHeight -
+                                      (box.maxHeight > 240 ? 76 : 0),
+                                ),
+                              ),
+                              child: SingleChildScrollView(
+                                primary: false,
+                                reverse: true,
+                                child: _composer(s, compact),
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -588,19 +616,38 @@ class _HomeStageState extends State<HomeStage>
                   bottomRight: Radius.circular(5),
                 ),
               ),
-              child: Text(
-                turn.text,
-                style: TextStyle(color: s.ink, fontSize: 17, height: 1.35),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (turn.picture case final shown?)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: 5,
+                        bottom: turn.text.isEmpty ? 5 : 10,
+                      ),
+                      child: LearnerPicture(shown, width: 208, height: 156),
+                    ),
+                  if (turn.text.isNotEmpty)
+                    Text(
+                      turn.text,
+                      style: TextStyle(
+                        color: s.ink,
+                        fontSize: 17,
+                        height: 1.35,
+                      ),
+                    ),
+                ],
               ),
             ),
           )
-        : ValueListenableBuilder(
-            valueListenable: widget.draft,
-            builder: (context, value, _) => TutorReply(
+        : ListenableBuilder(
+            listenable: _answer,
+            builder: (context, _) => TutorReply(
               text: turn.text,
               streaming: turn.streaming,
               latest: latest,
-              send: value.text.trim().isEmpty ? _send : null,
+              send: _unsent ? null : _send,
             ),
           );
     return Padding(
@@ -637,11 +684,11 @@ class _HomeStageState extends State<HomeStage>
   }
 
   Widget _plan(Study s, Proposal plan) {
-    final send = _send;
-    return ValueListenableBuilder(
-      valueListenable: widget.draft,
-      builder: (context, value, _) {
-        final canSuggest = send != null && value.text.trim().isEmpty;
+    return ListenableBuilder(
+      listenable: _answer,
+      builder: (context, _) {
+        final send = _send;
+        final canSuggest = send != null && !_unsent;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -840,7 +887,6 @@ class _HomeStageState extends State<HomeStage>
   }
 
   Widget _composer(Study s, bool compact) {
-    final send = _send;
     return Container(
       constraints: const BoxConstraints(maxWidth: 700),
       margin: EdgeInsets.only(top: 6, bottom: compact ? 4 : 30),
@@ -870,7 +916,16 @@ class _HomeStageState extends State<HomeStage>
             accent: s.lavender,
             maxHeight: compact ? VoiceStatus.minHeight : 108,
           ),
-          _answerLine(s, compact, send),
+          if (widget.picture case final picture?)
+            PictureTray(
+              draft: picture,
+              size: compact ? 52 : 72,
+              padding: const EdgeInsets.fromLTRB(10, 5, 10, 8),
+            ),
+          ListenableBuilder(
+            listenable: _answer,
+            builder: (context, _) => _answerLine(s, compact, _send),
+          ),
         ],
       ),
     );
@@ -878,8 +933,9 @@ class _HomeStageState extends State<HomeStage>
 
   Widget _answerLine(Study s, bool compact, ValueChanged<String>? send) {
     final crowded = MicrophoneKey.crowd(context, _voice);
-    final attach = Tooltip(
-      message: 'Study a file, pasted text or a saved book',
+    final material = _away(widget.attach ?? widget.library);
+    Widget clip(VoidCallback? go, String message) => Tooltip(
+      message: message,
       waitDuration: const Duration(milliseconds: 650),
       preferBelow: false,
       decoration: BoxDecoration(
@@ -894,13 +950,28 @@ class _HomeStageState extends State<HomeStage>
         color: s.ink,
       ),
       child: IconButton(
-        onPressed: _away(widget.attach ?? widget.library),
+        onPressed: go,
         icon: Transform.rotate(
           angle: .63,
           child: Icon(Icons.attach_file_rounded, color: s.secondary, size: 22),
         ),
       ),
     );
+    final attach = switch (widget.picture) {
+      null => clip(material, 'Study a file, pasted text or a saved book'),
+      final picture => PictureMenu(
+        draft: picture,
+        others: [
+          (
+            label: 'Study material',
+            icon: Icons.menu_book_rounded,
+            go: material,
+          ),
+        ],
+        builder: (context, open) =>
+            clip(open, 'Add a picture or study material'),
+      ),
+    };
     final field = FollowDictation(
       voice: _voice,
       draft: widget.draft,
@@ -931,9 +1002,8 @@ class _HomeStageState extends State<HomeStage>
     final keys = [
       MicrophoneKey(voice: _voice, draft: widget.draft, accent: s.lavender),
       if (_voice.available) const SizedBox(width: 6),
-      ValueListenableBuilder(
-        valueListenable: widget.draft,
-        builder: (context, value, _) => FilledButton(
+      Builder(
+        builder: (context) => FilledButton(
           style: FilledButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 15),
             minimumSize: const Size(44, 44),
@@ -945,9 +1015,9 @@ class _HomeStageState extends State<HomeStage>
               borderRadius: BorderRadius.circular(16),
             ),
           ),
-          onPressed: send == null || value.text.trim().isEmpty
+          onPressed: send == null || !_unsent
               ? null
-              : () => send(value.text),
+              : () => send(widget.draft.text),
           child:
               MediaQuery.textScalerOf(context).scale(16) > 23 ||
                   MediaQuery.sizeOf(context).width <

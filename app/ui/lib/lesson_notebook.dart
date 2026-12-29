@@ -2,9 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'equations.dart';
 import 'home_palette.dart';
-import 'lesson.dart' show Exchange;
+import 'lesson.dart' show Answered, Exchange;
 import 'lesson_ink.dart';
 import 'lesson_key.dart';
+import 'picture.dart';
 import 'study.dart';
 import 'sources.dart';
 
@@ -89,7 +90,7 @@ class _LessonNotebookState extends State<LessonNotebook> {
               _Row(
                 key: turn.order == widget.current?.order ? onStage : null,
                 turn: turn,
-                answer: rows.elementAtOrNull(index + 1)?.request ?? '',
+                answer: rows.elementAtOrNull(index + 1),
                 first: index == 0,
                 last: index == rows.length - 1,
                 current: turn.order == widget.current?.order,
@@ -126,8 +127,8 @@ class _Row extends StatelessWidget {
   });
   final Exchange turn;
 
-  /// What the learner said to this turn.
-  final String answer;
+  /// The turn that holds what the learner said to this one.
+  final Exchange? answer;
   final bool first, last, current;
   final VoidCallback choose;
 
@@ -178,8 +179,8 @@ class _Row extends StatelessWidget {
                       ),
                     ),
                   // How the learner opened the lesson.
-                  if (first && turn.request.isNotEmpty) ...[
-                    _hand(study, base, turn.request),
+                  if (first && turn.answered) ...[
+                    _said(study, base, turn),
                     const SizedBox(height: 7),
                   ],
                   if (asked.isNotEmpty)
@@ -192,11 +193,11 @@ class _Row extends StatelessWidget {
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                     )
-                  else if (!first && turn.request.isNotEmpty)
-                    _hand(study, base, turn.request),
-                  if (answer.isNotEmpty) ...[
+                  else if (!first && turn.answered)
+                    _said(study, base, turn),
+                  if (answer case final answer? when answer.answered) ...[
                     const SizedBox(height: 6),
-                    _hand(study, base, answer),
+                    _said(study, base, answer),
                   ],
                 ],
               ),
@@ -206,6 +207,17 @@ class _Row extends StatelessWidget {
       ],
     );
   }
+
+  Widget _said(Study study, TextStyle base, Exchange turn) => Row(
+    children: [
+      if (turn.picture case final shown?)
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 10),
+          child: LearnerPicture(shown, width: 56, height: 42, opens: false),
+        ),
+      Expanded(child: _hand(study, base, turn.request)),
+    ],
+  );
 
   Widget _hand(Study study, TextStyle base, String text) => Text(
     text,

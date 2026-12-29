@@ -39,7 +39,7 @@ class LessonFixture extends Fake implements Lessons {
   }
 
   @override
-  Future<void> send(String threadId, String text) async {
+  Future<void> send(String threadId, String text, {String? picture}) async {
     calls.add('send $threadId $text');
   }
 
