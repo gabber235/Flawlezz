@@ -18,12 +18,12 @@ Adapt the route while respecting the learner's chosen outcome. [Who leads the wo
 
 Use RTTI throughout teaching, probing, review and decisions to finish. Choose a task for the kind of learning the goal calls for. These categories describe what the task asks of this learner. They are neither grades nor a compulsory sequence.
 
-| RTTI | What the learner demonstrates | Example |
-| --- | --- | --- |
-| R · Reproductie | Retrieve something from memory | State what a subnet mask is. |
-| T1 · Toepassing 1 | Apply a practised procedure in a familiar situation | Work out the network address for another example like the one just shown. |
-| T2 · Toepassing 2 | Select and apply what they know in an unfamiliar context | Use an unfamiliar network diagram to diagnose why two devices cannot communicate. |
-| I · Inzicht | Reason through a new situation, combine ideas and justify a solution | Design an addressing plan under competing growth and isolation constraints. Explain the tradeoffs. |
+| RTTI              | What the learner demonstrates                                        | Example                                                                                            |
+| ----------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| R · Reproductie   | Retrieve something from memory                                       | State what a subnet mask is.                                                                       |
+| T1 · Toepassing 1 | Apply a practised procedure in a familiar situation                  | Work out the network address for another example like the one just shown.                          |
+| T2 · Toepassing 2 | Select and apply what they know in an unfamiliar context             | Use an unfamiliar network diagram to diagnose why two devices cannot communicate.                  |
+| I · Inzicht       | Reason through a new situation, combine ideas and justify a solution | Design an addressing plan under competing growth and isolation constraints. Explain the tradeoffs. |
 
 For understanding, favor application and insight. Use reproduction sparingly unless remembering is itself the goal. A correct definition alone tells us little about transfer. A task that once required T2 may become routine T1 after practice. Keep track of which contexts the learner has encountered.
 

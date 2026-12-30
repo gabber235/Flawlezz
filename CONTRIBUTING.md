@@ -49,13 +49,13 @@ Commit and pull request titles are [Conventional Commits](https://www.convention
 
 For product work, read the product and teaching guides first. When a decision changes, replace the previous guidance in the relevant guide and check the other entry points for contradictions. Keep unresolved proposals marked as open. Keep test results dated and preserve the conditions under which they were measured.
 
-| Read this                                        | For                                                                 |
-| ------------------------------------------------ | ------------------------------------------------------------------- |
-| [docs/product.md](docs/product.md)               | Current product decisions, scope and open design questions          |
-| [docs/teaching.md](docs/teaching.md)             | Lesson behavior, RTTI, voice handover, evidence and closure         |
-| [docs/rewrite/README.md](docs/rewrite/README.md) | Engineering roadmap, implementation gaps and prototype results     |
-| [docs/rewrite/status.md](docs/rewrite/status.md) | Dated verification results and blockers for the milestone           |
-| [docs/research/](docs/research/)                 | Research on visuals, probing and forgetting                         |
+| Read this                                        | For                                                            |
+| ------------------------------------------------ | -------------------------------------------------------------- |
+| [docs/product.md](docs/product.md)               | Current product decisions, scope and open design questions     |
+| [docs/teaching.md](docs/teaching.md)             | Lesson behavior, RTTI, voice handover, evidence and closure    |
+| [docs/rewrite/README.md](docs/rewrite/README.md) | Engineering roadmap, implementation gaps and prototype results |
+| [docs/rewrite/status.md](docs/rewrite/status.md) | Dated verification results and blockers for the milestone      |
+| [docs/research/](docs/research/)                 | Research on visuals, probing and forgetting                    |
 
 ## The first app
 

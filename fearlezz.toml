@@ -39,12 +39,13 @@ inputs = ["**", "!experiments/**", "!spikes/**"]
 
 # Biome reads only the application code: it skips what git ignores (biome.json turns on its git
 # ignore file, which keeps it out of .devenv and build output), the reference folders, the first
-# app's changelog, the code Convex generates for the backend and its auth component, and the
-# visual eval's recorded runs (output kept as evidence, not code).
+# app's changelog, the code Convex generates for the backend and its auth component, the visual
+# eval's recorded runs (output kept as evidence, not code), and the bundled copy of PDF.js.
 [settings.biome.files]
 includes = [
   "**", "!.claude", "!.agents", "!.codex", "!.cursor", "!experiments", "!spikes", "!CHANGELOG.md",
   "!packages/visual_script/eval/runs", "!backend/convex/_generated", "!backend/convex/betterAuth/_generated",
+  "!app/web/pdfjs",
 ]
 
 # Claude Code asks before nothing: the agents piece of Fearlezz 0.6.1 still adds an ask list

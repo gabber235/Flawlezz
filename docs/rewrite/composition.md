@@ -63,11 +63,11 @@ Try the delayed reply in the [interactive check](../../experiments/composition/b
 
 ## Three concepts to build around
 
-| Concept | What it owns | What fails if removed |
-| --- | --- | --- |
-| **Part** | A stable identity, an exact definition version and its editable data, including any memory. | Redrawing a sketch as three servers loses the identity of the server a learner connected incorrectly. Two copies of a timer cannot remember different times. |
+| Concept     | What it owns                                                                                           | What fails if removed                                                                                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Part**    | A stable identity, an exact definition version and its editable data, including any memory.            | Redrawing a sketch as three servers loses the identity of the server a learner connected incorrectly. Two copies of a timer cannot remember different times.                            |
 | **Reading** | A named, typed observation of a part at one moment. An input can hold a literal or refer to a reading. | Copying the number into a graph makes it stale. Reading a whole component at once can report a false cycle. Treating every number alike lets a tone calibrated for amperes follow ohms. |
-| **Change** | One attributed, conditional edit to any number of parts. It succeeds or fails together. | A half-applied edit can leave a wire without a target. A bare snapshot cannot say who solved the problem or which later work to keep on undo. |
+| **Change**  | One attributed, conditional edit to any number of parts. It succeeds or fails together.                | A half-applied edit can leave a wire without a target. A bare snapshot cannot say who solved the problem or which later work to keep on undo.                                           |
 
 These are roles with distinct guarantees. A reading can be computed without saving it. A change can be applied without keeping an event log forever. A part can be an entire document, solver or sketch. Give something its own identity when someone must be able to refer to it or change it independently.
 
@@ -81,11 +81,11 @@ The tutor can ask to add the following part. The host supplies identity, authori
 
 ```json
 {
-  "tone": {
-    "kind": "pitch@1",
-    "input": { "ref": "meter.amps" },
-    "high": { "value": 4, "unit": "A" }
-  }
+	"tone": {
+		"kind": "pitch@1",
+		"input": { "ref": "meter.amps" },
+		"high": { "value": 4, "unit": "A" }
+	}
 }
 ```
 
@@ -112,11 +112,11 @@ Let learners make meaningful mistakes. A disconnected wire can remain on the des
 
 Pure observation never advances time. A host clock and committed actions feed deterministic transitions in order. A solver owns its integration method and substeps. A failed transition stops only the affected behavior and its dependents. On resume use saved memory, then any explicit initial value on a new part, then its definition’s default. Sample a graph when its chosen input arrives, even if several inputs share a display frame. Keep drawing frequency independent of simulation time. Store state at checkpoints, including pending solver memory, logical time, seeds and the last consumed input index. Record external observations where permitted. Never replay a microphone request, payment, model call or speaker effect to reconstruct a moment.
 
-| Learner intent | Behavior |
-| --- | --- |
-| Undo my edit | Apply a checked inverse now. Restore the earlier author and value, including any previous mistake, but advance the revision so old proposals stay stale. Preserve elapsed time. If later work depends on the edit, keep it and offer a comparison. |
-| Look at that moment | Read an immutable checkpoint plus the ordered suffix up to that instant. Include viewpoint, target and part-local anchor. Use a source revision and text range for a passage. Keep the live scene untouched. |
-| Go back there | Save today's state first. Restore the selected configuration and remembered state as a new revision. Invalidate pending proposals and leave a way back. |
+| Learner intent      | Behavior                                                                                                                                                                                                                                           |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Undo my edit        | Apply a checked inverse now. Restore the earlier author and value, including any previous mistake, but advance the revision so old proposals stay stale. Preserve elapsed time. If later work depends on the edit, keep it and offer a comparison. |
+| Look at that moment | Read an immutable checkpoint plus the ordered suffix up to that instant. Include viewpoint, target and part-local anchor. Use a source revision and text range for a passage. Keep the live scene untouched.                                       |
+| Go back there       | Save today's state first. Restore the selected configuration and remembered state as a new revision. Invalidate pending proposals and leave a way back.                                                                                            |
 
 Do not silently recalculate a different past on undo. If the learner wants to see what would have happened without braking, start another trial from the earlier setup. General replay with arbitrary edits omitted is out of the first build.
 

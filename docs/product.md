@@ -29,12 +29,12 @@ Use one name for each thing: **lesson**, **page** for one exchange in it, **desk
 
 ## What carries over
 
-| The tutor keeps track of | What it means for the learner |
-| --- | --- |
-| One connected knowledge map | Subjects are views over shared concepts, skills, prerequisites and evidence. A binary arithmetic skill learned in networking can help in computer architecture. |
-| Separate goals | Each goal has its own scope, desired depth and any deadline or exam format. A homelab question adds no work to Friday's exam. Ending a goal preserves what the learner demonstrated. |
-| Sources | The tutor can point back to the relevant slide, passage, image or web source across multiple files. |
-| Personal memory | The learner can inspect, correct and remove facts and preferences. The tutor revises its ideas about what helps as it observes the learner. |
+| The tutor keeps track of    | What it means for the learner                                                                                                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| One connected knowledge map | Subjects are views over shared concepts, skills, prerequisites and evidence. A binary arithmetic skill learned in networking can help in computer architecture.                      |
+| Separate goals              | Each goal has its own scope, desired depth and any deadline or exam format. A homelab question adds no work to Friday's exam. Ending a goal preserves what the learner demonstrated. |
+| Sources                     | The tutor can point back to the relevant slide, passage, image or web source across multiple files.                                                                                  |
+| Personal memory             | The learner can inspect, correct and remove facts and preferences. The tutor revises its ideas about what helps as it observes the learner.                                          |
 
 Goals can emerge through conversation. A passing curiosity can stay a single lesson. A request to prepare for an exam can span many lessons.
 
