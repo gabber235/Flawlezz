@@ -35,9 +35,9 @@ The Convex deployment behind Flawlezz 2: sign in through Better Auth, each learn
 
 Use the admin MCP tool `create_invite` with exactly one of `days` or `renewal`. Each budget must be positive and at most $500.
 
-| Invite | Example arguments | When credit expires |
-| --- | --- | --- |
-| One-time trial | `{"budgetUsd":5,"days":14}` | 14 days after redemption or when spent |
+| Invite           | Example arguments                    | When credit expires                                                                                                     |
+| ---------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| One-time trial   | `{"budgetUsd":5,"days":14}`          | 14 days after redemption or when spent                                                                                  |
 | Weekly allowance | `{"budgetUsd":5,"renewal":"weekly"}` | Unused credit expires every seven days from redemption. A fresh $5 becomes available until an admin ends the allowance. |
 
 For a weekly allowance, `trials.mine` and `list_trials` report the current week's spend and the next refill time in `endsAt`. Skipped weeks never accumulate. The server counts costs when recorded and refuses new turns once the budget is spent. Calls already underway can take spend over budget. A learner waiting for a refill can use a personal key but cannot redeem a second invite.
@@ -55,21 +55,21 @@ CONVEX_AGENT_MODE=anonymous bunx convex dev   # local deployment on 3210, HTTP o
 
 Set once on the deployment with `bunx convex env set NAME value`:
 
-| Name                                          | What                                                                                                    |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `BETTER_AUTH_SECRET`                          | Random secret that signs sessions                                                                       |
-| `KEYS_SECRET`                                 | 32 random bytes, base64: the key that seals own model keys. Losing it loses every saved key             |
-| `RESEND_API_KEY`, `AUTH_EMAIL_FROM`           | Sends sign in codes. Locally `AUTH_LOG_CODES=1` writes them to the log instead (see Sign in codes)      |
-| `APPLE_CLIENT_IDS`, `GOOGLE_CLIENT_IDS`       | Comma separated client ids (iOS bundle id, Android, web). Each provider turns on once set               |
-| `FLAWLEZZ_CANVAS_WRITER` | `1` lets the lesson tutor call `draw_diagram`. The saved question includes a short description, bounded line segments and labels. Earlier diagrams remain readable when disabled. |
-| `FLAWLEZZ_NETWORK_DESK` | `1` offers the lesson-only `network_desk` tool. Unset by default. Existing exercises remain readable when disabled. |
-| `TUTOR_SCRIPT`                                | `1` answers every turn with a scripted reply instead of a model, for tests and local runs without a key |
-| `R2_ENDPOINT`, `R2_BUCKET`                    | The archive bucket: `https://<account>.r2.cloudflarestorage.com` and its name                           |
-| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`    | An R2 API token with object read and write on that bucket only                                          |
-| `HOSTED_OPENROUTER_API_KEY`                   | Our OpenRouter key for trial lessons. Keep it separate from any key used elsewhere                      |
-| `ADMIN_EMAILS`                                | Comma separated emails of the admins the MCP server serves; each must sign in with that email           |
-| `LOGS_LIVE_DAYS`                              | Days a log stays in Convex before the archive moves it; 28 when unset                                   |
-| `APPLE_CLIENT_SECRET`, `GOOGLE_CLIENT_SECRET` | Only for a browser redirect flow; native id token sign in does not need them                            |
+| Name                                          | What                                                                                                                                                                              |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BETTER_AUTH_SECRET`                          | Random secret that signs sessions                                                                                                                                                 |
+| `KEYS_SECRET`                                 | 32 random bytes, base64: the key that seals own model keys. Losing it loses every saved key                                                                                       |
+| `RESEND_API_KEY`, `AUTH_EMAIL_FROM`           | Sends sign in codes. Locally `AUTH_LOG_CODES=1` writes them to the log instead (see Sign in codes)                                                                                |
+| `APPLE_CLIENT_IDS`, `GOOGLE_CLIENT_IDS`       | Comma separated client ids (iOS bundle id, Android, web). Each provider turns on once set                                                                                         |
+| `FLAWLEZZ_CANVAS_WRITER`                      | `1` lets the lesson tutor call `draw_diagram`. The saved question includes a short description, bounded line segments and labels. Earlier diagrams remain readable when disabled. |
+| `FLAWLEZZ_NETWORK_DESK`                       | `1` offers the lesson-only `network_desk` tool. Unset by default. Existing exercises remain readable when disabled.                                                               |
+| `TUTOR_SCRIPT`                                | `1` answers every turn with a scripted reply instead of a model, for tests and local runs without a key                                                                           |
+| `R2_ENDPOINT`, `R2_BUCKET`                    | The archive bucket: `https://<account>.r2.cloudflarestorage.com` and its name                                                                                                     |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`    | An R2 API token with object read and write on that bucket only                                                                                                                    |
+| `HOSTED_OPENROUTER_API_KEY`                   | Our OpenRouter key for trial lessons. Keep it separate from any key used elsewhere                                                                                                |
+| `ADMIN_EMAILS`                                | Comma separated emails of the admins the MCP server serves; each must sign in with that email                                                                                     |
+| `LOGS_LIVE_DAYS`                              | Days a log stays in Convex before the archive moves it; 28 when unset                                                                                                             |
+| `APPLE_CLIENT_SECRET`, `GOOGLE_CLIENT_SECRET` | Only for a browser redirect flow; native id token sign in does not need them                                                                                                      |
 
 ## Dev deployment
 

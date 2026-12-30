@@ -2,14 +2,14 @@
 
 A model describes a small calculation as data, a **recipe**. Flawlezz checks it, evaluates it in a separate isolate and records the result in the scene. The recipe never contains code. See the [plan](../../../../../docs/rewrite/composition.md#improvisation-and-the-shared-collection) for why. This path is experimental and no lesson uses it yet.
 
-| File | Purpose |
-| --- | --- |
-| `recipe.dart` | The format, its limits and its validation |
-| `operations.dart`, `units.dart` | The approved operations and units |
-| `supervisor.dart` | One replaceable isolate with a time limit and a bounded queue |
-| `vetting.dart` | Checks an untrusted description |
-| `calculator.dart` | Evaluates recipes for a live scene |
-| `collection.dart` | Review, versions and merging for recipes everyone shares |
+| File                            | Purpose                                                       |
+| ------------------------------- | ------------------------------------------------------------- |
+| `recipe.dart`                   | The format, its limits and its validation                     |
+| `operations.dart`, `units.dart` | The approved operations and units                             |
+| `supervisor.dart`               | One replaceable isolate with a time limit and a bounded queue |
+| `vetting.dart`                  | Checks an untrusted description                               |
+| `calculator.dart`               | Evaluates recipes for a live scene                            |
+| `collection.dart`               | Review, versions and merging for recipes everyone shares      |
 
 ## Use it in a lesson
 
@@ -46,14 +46,14 @@ if (await Vetting.start(source).verdict case Done(value: final recipe)) {
 - **No old result passes for a new one.** A result is stored only if its inputs still equal what the part reads. When an input moves, the outputs keep their last value and the reading `isCurrent` is false until the new result arrives. Silence or dim whatever depends on it. An input that is missing or does not fit makes the outputs a `Problem` immediately.
 - **Failure stays small.** A hang costs its own request and the isolate, which is replaced for the next request. A crash or an unusable answer does the same. The last result stays.
 
-| `Refusal` | What the host can do |
-| --- | --- |
-| `invalid` | Give the message to the author |
-| `unavailable` | Explain the missing or unsuitable reading |
-| `stale` | Drop or plan again |
-| `held` | Ask again after the gesture |
-| `busy`, `timedOut`, `failed` | Keep the scene and carry on without it |
-| `cancelled` | Nothing |
+| `Refusal`                    | What the host can do                      |
+| ---------------------------- | ----------------------------------------- |
+| `invalid`                    | Give the message to the author            |
+| `unavailable`                | Explain the missing or unsuitable reading |
+| `stale`                      | Drop or plan again                        |
+| `held`                       | Ask again after the gesture               |
+| `busy`, `timedOut`, `failed` | Keep the scene and carry on without it    |
+| `cancelled`                  | Nothing                                   |
 
 `Recipe.fixtureDefinitions` evaluates synchronously wherever the scene is read. It exists for retained lessons under review and for tests. Never use it for a recipe in a lesson.
 
