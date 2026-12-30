@@ -147,12 +147,14 @@ describe("recordings", () => {
 		const t = await testBackend();
 		const { as: ada } = await signIn(t, "ada@example.test");
 		const recording = await record(ada);
-		const planned = await t.run((ctx) =>
+		const [drop] = await t.run((ctx) =>
 			ctx.db.system.query("_scheduled_functions").collect(),
 		);
-		expect(planned[0]?.name).toContain("recordings");
-		expect((planned[0]?.scheduledTime ?? 0) - Date.now()).toBeLessThanOrEqual(
+		expect(drop?.name).toContain("recordings");
+		// From the job's own time: convex-test's clock can run a millisecond ahead of Date.now().
+		expect((drop?.scheduledTime ?? 0) - (drop?._creationTime ?? 0)).toBeCloseTo(
 			recordingLimits.lifetime,
+			0,
 		);
 		await t.mutation(internal.recordings.drop, { id: recording });
 		expect(
