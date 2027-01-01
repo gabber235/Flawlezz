@@ -8,6 +8,7 @@ import 'package:learner_ui/history.dart';
 import 'package:learner_ui/keys.dart';
 import 'package:learner_ui/picture.dart';
 import 'package:learner_ui/source.dart';
+import 'package:learner_ui/update_note.dart';
 import 'package:learner_ui/voice.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,6 +56,7 @@ class HomeSession extends StatefulWidget {
     this.remembered = nothingSaid,
     this.remember,
     this.pictures,
+    this.updates,
     this.drafts,
   });
 
@@ -67,6 +69,9 @@ class HomeSession extends StatefulWidget {
 
   /// Where a picture can come from, on this device unless a test says so.
   final List<AttachmentSource>? pictures;
+
+  /// Null for an app that does not update itself.
+  final Updates? updates;
 
   /// What this device keeps of lessons and of the unsent message.
   final SceneDrafts? drafts;
@@ -805,7 +810,16 @@ class _HomeSessionState extends State<HomeSession> {
   Widget build(BuildContext context) => Covered(
     under: FileDrop(
       onDrop: busy || sent != null || visit.pending != null ? null : _dropped,
-      child: _conversation(),
+      child: ListenableBuilder(
+        listenable: attached,
+        // Unsent words are kept on this device. Files are not.
+        builder: (context, stage) => UpdateNote(
+          updates: widget.updates,
+          free: !busy && sent == null && !attached.held && !attached.reading,
+          child: stage!,
+        ),
+        child: _conversation(),
+      ),
     ),
     over: _section(),
   );

@@ -28,6 +28,7 @@ import 'package:learner_ui/memory.dart';
 import 'package:learner_ui/picture.dart';
 import 'package:learner_ui/voice.dart';
 import 'package:learner_ui/study.dart';
+import 'package:learner_ui/update_note.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visual_kit/test_fonts.dart';
 
@@ -92,6 +93,17 @@ Uint8List notes() {
 }
 
 final photo = notes();
+
+class _Update implements Updates {
+  @override
+  final ValueNotifier<bool> ready = ValueNotifier(true);
+
+  @override
+  Future<void> restart() async {}
+
+  @override
+  void putAway() {}
+}
 
 class _Lessons extends Fake with SilentLessons implements Lessons {
   final sends = <(String, String?)>[];
@@ -1071,6 +1083,7 @@ void main() {
       WidgetTester t, {
       HomeChat said = nothingSaid,
       Auth? account,
+      Updates? updates,
     }) async {
       lessons = _Lessons();
       kept = null;
@@ -1092,11 +1105,30 @@ void main() {
           remembered: said,
           remember: (_, chat) => kept = chat,
           pictures: sources(() async => photo),
+          updates: updates,
         ),
       );
       await t.pump();
       await t.pump();
     }
+
+    testWidgets('an update waits while a file is not sent', (t) async {
+      await open(
+        t,
+        updates: _Update(),
+        said: (
+          turns: [],
+          draft: '',
+          attached: [AttachedPicture(photo)],
+          late: null,
+        ),
+      );
+      await load(t);
+      expect(find.text('Restart Flawlezz'), findsNothing);
+      await t.tap(find.byTooltip('Remove picture'));
+      await load(t);
+      expect(find.text('Restart Flawlezz').hitTestable(), findsOneWidget);
+    });
 
     testWidgets('a review asked for in Memory joins the unsent words', (
       t,

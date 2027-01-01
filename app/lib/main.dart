@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:http/http.dart' as http;
 import 'package:learner_ui/composition/experiments.dart';
 import 'package:learner_ui/connection.dart';
@@ -11,8 +13,10 @@ import 'package:learner_ui/sample.dart';
 import 'package:learner_ui/sign_in.dart';
 import 'package:learner_ui/sign_in_reveal.dart';
 import 'package:learner_ui/study.dart';
+import 'package:learner_ui/update_note.dart';
 import 'package:learner_ui/voice.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:visual_kit/visual_kit.dart' show StagePalette, StageTheme;
 
 import 'auth.dart';
@@ -23,12 +27,22 @@ import 'home_session.dart';
 import 'lesson_session.dart';
 import 'lessons.dart';
 import 'library.dart';
+import 'mac_store.dart';
 import 'network_lesson.dart';
 import 'scene_draft.dart';
 import 'text_size.dart';
+import 'updates.dart';
 import 'visit.dart';
 
 void main() {
+  final updates = installedUpdates();
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.macOS) {
+    FlutterSecureStoragePlatform.instance = MacStore(
+      getApplicationSupportDirectory,
+      keychain: FlutterSecureStoragePlatform.instance,
+      isSignIn: Auth.isSignIn,
+    );
+  }
   addCredits();
   final site = Auth.origin(const String.fromEnvironment('CONVEX_SITE_URL'));
   final deployment = Auth.origin(const String.fromEnvironment('CONVEX_URL'));
@@ -41,7 +55,7 @@ void main() {
       VoiceDevice.install(speech);
     }
   }
-  runApp(Learner(auth: auth, lessons: lessons));
+  runApp(Learner(auth: auth, lessons: lessons, updates: updates));
 }
 
 class Learner extends StatelessWidget {
@@ -50,6 +64,7 @@ class Learner extends StatelessWidget {
     this.lessons,
     this.now = DateTime.now,
     this.pictures,
+    this.updates,
     super.key,
   });
   final Auth? auth;
@@ -58,6 +73,9 @@ class Learner extends StatelessWidget {
 
   /// Where a picture can come from, on this device unless a test says so.
   final List<AttachmentSource>? pictures;
+
+  /// Null for an app that does not update itself.
+  final Updates? updates;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -73,7 +91,7 @@ class Learner extends StatelessWidget {
     ),
     home: auth == null
         ? const _OfflineEntry()
-        : _Gate(auth!, lessons ?? Lessons(auth!), now, pictures),
+        : _Gate(auth!, lessons ?? Lessons(auth!), now, pictures, updates),
   );
 }
 
@@ -168,7 +186,8 @@ Future<void> _chooseExperiment(BuildContext context) async {
 }
 
 class _Gate extends StatefulWidget {
-  const _Gate(this.auth, this.lessons, this.now, this.pictures);
+  const _Gate(this.auth, this.lessons, this.now, this.pictures, this.updates);
+  final Updates? updates;
   final List<AttachmentSource>? pictures;
   final DateTime Function() now;
   final Lessons lessons;
@@ -618,6 +637,7 @@ class _GateState extends State<_Gate> {
           auth: widget.auth,
           lessons: widget.lessons,
           pictures: widget.pictures,
+          updates: widget.updates,
           visit: visit,
           remembered: switch (chat) {
             (:final visit, :final said) when visit == home!.key => said,

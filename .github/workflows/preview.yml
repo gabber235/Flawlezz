@@ -1,12 +1,20 @@
-# Builds the app for reviewers on Linux, macOS and Windows with app/tool/preview.sh, against the
-# cloud dev deployment. Started by hand only: Actions, preview, Run workflow, then pick the branch.
+# Builds the app on Linux, macOS and Windows with app/tool/preview.sh and packs it for people without
+# a package manager with app/tool/installer.sh, against the cloud dev deployment. Then it installs
+# the app and checks that it updates itself. Started by hand (Actions, preview, Run workflow, then
+# pick the branch), and by release.yml.
 #
-# No secrets, no signing certificate, no release: each run keeps its archives, build facts and
-# SHA-256 sums as artifacts of the run for 14 days.
+# It publishes nothing: each run keeps its files as artifacts of the run for 14 days. Its only secret
+# is the certificate that signs the Mac app (app/README.md, "Releases and updates").
 name: preview
 
 on:
   workflow_dispatch:
+  workflow_call:
+    secrets:
+      MAC_SIGNING_CERTIFICATE:
+        required: true
+      MAC_SIGNING_PASSWORD:
+        required: true
 
 permissions:
   contents: read
@@ -47,7 +55,8 @@ jobs:
         if: matrix.target == 'linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev \
+            squashfs-tools xvfb fuse3
       - name: Check the recording of a spoken turn
         if: matrix.target == 'macos'
         run: |
@@ -57,6 +66,28 @@ jobs:
       - name: Build and pack
         shell: bash
         run: app/tool/preview.sh
+      # The .NET that Velopack's packer runs on.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Unlock the certificate that signs the Mac app
+        if: matrix.target == 'macos'
+        env:
+          CERTIFICATE: ${{ secrets.MAC_SIGNING_CERTIFICATE }}
+          PASSWORD: ${{ secrets.MAC_SIGNING_PASSWORD }}
+        run: |
+          keychain=$RUNNER_TEMP/signing.keychain-db
+          base64 --decode <<<"$CERTIFICATE" >"$RUNNER_TEMP/signing.p12"
+          security create-keychain -p "$PASSWORD" "$keychain"
+          security set-keychain-settings "$keychain"
+          security unlock-keychain -p "$PASSWORD" "$keychain"
+          security import "$RUNNER_TEMP/signing.p12" -k "$keychain" -P "$PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$PASSWORD" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          echo SIGNING_IDENTITY=Flawlezz >>"$GITHUB_ENV"
+      - name: Pack for people without a package manager
+        shell: bash
+        run: app/tool/installer.sh
       # The packed engine writes down real speech, with the model the app downloads. A Mac has its
       # own engine, which needs its Neural Engine.
       - name: Check that the app writes down speech
@@ -80,6 +111,17 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: flawlezz-preview-${{ matrix.target }}
-          path: app/build/preview/
+          path: |
+            app/build/preview/
+            app/build/installer/
           if-no-files-found: error
           retention-days: 14
+      # Last, so that the files above are there to look at when it fails.
+      - name: Check that the app updates itself
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a app/tool/update_test.sh
+          else
+            app/tool/update_test.sh
+          fi
