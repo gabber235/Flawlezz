@@ -90,8 +90,7 @@ class _HomePreviewState extends State<HomePreview> {
             : '# Let’s compare your samples.\n:::more[Why this lesson?]\nYou collected the heights of two groups of trees. We can check how the group sizes affect the average.\n:::',
         activity: null,
         question: null,
-        picture: null,
-        material: null,
+        added: const Added(),
         streaming: false,
         order: 0,
         step: 1,
@@ -119,8 +118,7 @@ class _HomePreviewState extends State<HomePreview> {
         step: 0,
         activity: null,
         question: null,
-        picture: null,
-        material: null,
+        added: const Added(),
         streaming: false,
       ));
       turns.add((
@@ -132,8 +130,7 @@ class _HomePreviewState extends State<HomePreview> {
         step: 1,
         activity: null,
         question: null,
-        picture: null,
-        material: null,
+        added: const Added(),
         streaming: false,
       ));
     });
@@ -191,8 +188,7 @@ class _HomePreviewState extends State<HomePreview> {
                 : [
                     (
                       order: 0,
-                      picture: null,
-                      material: null,
+                      added: const Added(),
                       request: '',
                       question: null,
                       reply:
@@ -246,8 +242,7 @@ class _HomePreviewState extends State<HomePreview> {
                       text: 'What are you studying?',
                       activity: null,
                       question: null,
-                      picture: null,
-                      material: null,
+                      added: const Added(),
                       streaming: false,
                       order: 0,
                       step: 1,

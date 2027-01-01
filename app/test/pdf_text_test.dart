@@ -3,10 +3,9 @@ import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:image/image.dart' as jpeg;
-import 'package:learner/library.dart';
+import 'package:learner/documents.dart';
 import 'package:learner/pdf_text.dart';
-import 'package:learner_ui/library.dart';
+import 'package:learner_ui/source.dart';
 
 /// A small real PDF with one line of Helvetica per entry of each page.
 Uint8List pdf(List<List<String>> pages) {
@@ -48,7 +47,7 @@ void main() {
       XFile.fromData(bytes, name: name, path: name);
 
   test('a PDF becomes numbered pages of text', () async {
-    final source = await readSource(
+    final source = await readDocument(
       file(
         pdf([
           ['Shadows and light'],
@@ -59,33 +58,8 @@ void main() {
     );
     expect(source.name, 'lecture.pdf');
     expect(source.pages, ['Shadows and light', '', 'Similar triangles']);
-    expect(
-      source.text,
-      '## Page 1\n\nShadows and light\n\n## Page 3\n\nSimilar triangles',
-    );
-  });
-
-  test('a page can be drawn as it looks', () async {
-    final source = await readSource(
-      file(
-        pdf([
-          [],
-          ['Shadows and light'],
-        ]),
-      ),
-    );
-    final [blank, written] = [
-      for (var i = 0; i < 2; i++) jpeg.decodeJpg(await source.picture!(i))!,
-    ];
-    expect((written.width, written.height), (1212, 1568));
-    // White paper, with ink only on the page that has words.
-    int darkest(jpeg.Image page) => page.fold(
-      255,
-      (least, pixel) => pixel.g < least ? pixel.g.toInt() : least,
-    );
-    expect(darkest(blank), greaterThan(250));
-    expect(darkest(written), lessThan(90));
-    await expectLater(source.picture!(9), throwsA(PdfFailure.damaged));
+    // The whole file goes along, so the tutor can look at its pages too.
+    expect(ascii.decode(source.original!), startsWith('%PDF'));
   });
 
   test('a scan has empty pages, and a damaged file says what to do', () async {
@@ -96,9 +70,9 @@ void main() {
         contains(words),
       ),
     );
-    expect((await readSource(file(pdf([[], []])))).pages, ['', '']);
+    expect((await readDocument(file(pdf([[], []])))).pages, ['', '']);
     await expectLater(
-      readSource(file(ascii.encode('%PDF-1.4 nothing else'))),
+      readDocument(file(ascii.encode('%PDF-1.4 nothing else'))),
       says('couldn’t be opened'),
     );
   });

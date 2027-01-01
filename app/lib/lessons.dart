@@ -8,10 +8,12 @@ import 'package:learner_ui/connection.dart' show Provider;
 import 'package:learner_ui/conversation.dart';
 import 'package:learner_ui/history.dart';
 import 'package:learner_ui/picture.dart' show PictureFailure, Upload;
+import 'package:learner_ui/source.dart';
 import 'package:learner_ui/voice.dart';
 import 'package:learner_ui/question.dart';
 
 import 'auth.dart';
+import 'documents.dart';
 
 export 'package:learner_ui/conversation.dart';
 
@@ -196,13 +198,15 @@ class Lessons {
   Future<void> sendHome(
     String threadId,
     String text, {
-    String? picture,
+    List<String> pictures = const [],
+    List<String> materials = const [],
     List<String> recordings = const [],
   }) async {
     await _mutation('home:send', {
       'threadId': threadId,
       'text': text,
-      'picture': ?picture,
+      if (pictures.isNotEmpty) 'pictures': pictures,
+      if (materials.isNotEmpty) 'materials': materials,
       if (recordings.isNotEmpty) 'recordings': recordings,
     });
   }
@@ -229,6 +233,11 @@ class Lessons {
     }
     throw PictureFailure.offline;
   }
+
+  /// Keeps a document in the Library, to send it along. The same [key] keeps
+  /// it once.
+  Future<SavedSource> keep(SourceFile file, String key) =>
+      keepDocument(_auth, file, key);
 
   Future<http.Response> _hand(
     String path,
@@ -333,19 +342,19 @@ class Lessons {
 
   /// A lost response can mean the message was saved. Check the subscription
   /// before offering another send. HTTP keeps writes out of socket replay.
-  /// [material] is the id of a Library text that goes along.
+  /// [materials] are the ids of documents and Library texts that go along.
   Future<void> send(
     String threadId,
     String text, {
-    String? picture,
-    String? material,
+    List<String> pictures = const [],
+    List<String> materials = const [],
     List<String> recordings = const [],
   }) async {
     await _mutation('lessons:send', {
       'threadId': threadId,
       'text': text,
-      'picture': ?picture,
-      'material': ?material,
+      if (pictures.isNotEmpty) 'pictures': pictures,
+      if (materials.isNotEmpty) 'materials': materials,
       if (recordings.isNotEmpty) 'recordings': recordings,
     });
   }
@@ -579,22 +588,18 @@ class _Feed {
               for (final part in row['parts'] as List)
                 if (part case {'type': 'text', 'text': String text}) text,
             ].join('\n');
-      final picture = row['picture'] as String?;
-      final material = row['material'] as String?;
-      if (text.isEmpty &&
-          question == null &&
-          picture == null &&
-          material == null) {
-        continue;
-      }
+      final added = Added(
+        pictures: _names(row, 'pictures', 'picture'),
+        texts: _names(row, 'materials', 'material'),
+      );
+      if (text.isEmpty && question == null && added.isEmpty) continue;
       final (order, step) = _position(row);
       _saved[(order, step)] = (
         order: order,
         step: step,
         speaker: speaker,
         text: text,
-        picture: picture,
-        material: material,
+        added: added,
         streaming: false,
         question: question,
         activity: activity,
@@ -636,6 +641,13 @@ class _Feed {
       _output.addError(ReplyFailure.of(value['refusal']));
     }
   }
+
+  /// A server from before 0.6 knows of only one.
+  static List<String> _names(Map row, String many, String one) =>
+      switch (row[many]) {
+        final List names => names.cast<String>(),
+        _ => [?row[one] as String?],
+      };
 
   bool _answered(int? order) => _saved.values.any(
     (turn) => turn.speaker == Speaker.tutor && turn.order == order,
@@ -696,8 +708,7 @@ class _Feed {
         () => (
           speaker: Speaker.tutor,
           text: '',
-          picture: null,
-          material: null,
+          added: const Added(),
           streaming: true,
           order: order,
           step: step,
@@ -754,6 +765,8 @@ String? _activity(Object? value) => switch (value) {
   'asking' => 'Preparing a question…',
   'searching' => 'Looking up sources…',
   'drawing' => 'Drawing on the desk…',
+  'reading' => 'Reading your documents…',
+  'indexing' => 'Going through the whole document…',
   _ => null,
 };
 
@@ -768,8 +781,7 @@ class _Reply {
   Turn turn({required bool streaming}) => (
     speaker: Speaker.tutor,
     text: text.toString(),
-    picture: null,
-    material: null,
+    added: const Added(),
     streaming: streaming,
     question: null,
     activity: streaming ? activity : null,

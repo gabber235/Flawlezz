@@ -132,7 +132,7 @@ class HomeStage extends StatefulWidget {
     this.memory,
     this.library,
     this.attach,
-    this.picture,
+    this.attached,
     this.balance,
     this.options = const {},
     this.switchTo,
@@ -160,8 +160,8 @@ class HomeStage extends StatefulWidget {
   final ValueChanged<String>? switchTo;
   final VoidCallback? attach;
 
-  /// The picture that goes with the draft. Without it none can be added.
-  final PictureDraft? picture;
+  /// What goes along with the draft. Without it nothing can be added.
+  final Attachments? attached;
   final List<Turn> turns;
   final TextEditingController draft;
   final Proposal? proposal;
@@ -229,7 +229,7 @@ class _HomeStageState extends State<HomeStage>
   /// Sending waits until dictation has stopped and can be checked.
   ValueChanged<String>? get _send {
     final send = widget.send;
-    if (send == null || _voice.dictating || widget.picture?.reading == true) {
+    if (send == null || _voice.dictating || widget.attached?.reading == true) {
       return null;
     }
     return (text) {
@@ -251,7 +251,7 @@ class _HomeStageState extends State<HomeStage>
       };
 
   bool get _unsent =>
-      widget.draft.text.trim().isNotEmpty || widget.picture?.held == true;
+      widget.draft.text.trim().isNotEmpty || widget.attached?.held == true;
 
   /// Sends the last words too, unless the conversation has moved on without
   /// them. Then they stay in the message.
@@ -265,10 +265,10 @@ class _HomeStageState extends State<HomeStage>
   }
 
   /// Whether the tutor can take spoken words now.
-  bool get _talkable => widget.send != null && widget.picture?.reading != true;
+  bool get _talkable => widget.send != null && widget.attached?.reading != true;
 
   /// Everything the next message is made of.
-  Listenable get _answer => Listenable.merge([widget.draft, widget.picture]);
+  Listenable get _answer => Listenable.merge([widget.draft, widget.attached]);
 
   /// Ends speech before [go] covers or replaces this screen.
   VoidCallback? _away(VoidCallback? go) => go == null
@@ -736,13 +736,13 @@ class _HomeStageState extends State<HomeStage>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (turn.picture case final shown?)
+                  if (turn.added.isNotEmpty)
                     Padding(
                       padding: EdgeInsets.only(
                         top: 5,
                         bottom: turn.text.isEmpty ? 5 : 10,
                       ),
-                      child: LearnerPicture(shown, width: 208, height: 156),
+                      child: AddedFiles(turn.added, width: 208, height: 156),
                     ),
                   if (turn.text.isNotEmpty)
                     Text(
@@ -1049,9 +1049,9 @@ class _HomeStageState extends State<HomeStage>
               accent: s.lavender,
               maxHeight: compact ? VoiceStatus.minHeight : 108,
             ),
-            if (widget.picture case final picture?)
-              PictureTray(
-                draft: picture,
+            if (widget.attached case final attached?)
+              AttachmentTray(
+                draft: attached,
                 enabled: !widget.sending && !_voice.handingOver,
                 size: compact ? 52 : 72,
                 padding: const EdgeInsets.fromLTRB(10, 5, 10, 8),
@@ -1094,18 +1094,14 @@ class _HomeStageState extends State<HomeStage>
         ),
       ),
     );
-    final attach = switch (widget.picture) {
+    final attach = switch (widget.attached) {
       null => clip(material, 'Choose a file, paste text or open Library'),
-      final picture => PictureMenu(
-        draft: picture,
+      final attached => AttachMenu(
+        draft: attached,
         others: [
-          (
-            label: 'Text from Library',
-            icon: Icons.menu_book_rounded,
-            go: material,
-          ),
+          (label: 'From Library', icon: Icons.menu_book_rounded, go: material),
         ],
-        builder: (context, open) => clip(open, 'Add a picture or text'),
+        builder: (context, open) => clip(open, 'Add files'),
       ),
     };
     final field = ShiftEnter(
@@ -1114,7 +1110,7 @@ class _HomeStageState extends State<HomeStage>
       enabled: !widget.sending,
       draft: widget.draft,
       child: PastePicture(
-        draft: widget.picture,
+        draft: widget.attached,
         enabled: !widget.sending && !_voice.handingOver,
         child: FollowDictation(
           voice: _voice,

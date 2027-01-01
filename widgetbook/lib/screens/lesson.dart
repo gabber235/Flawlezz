@@ -1,3 +1,6 @@
+import 'package:learner_ui/conversation.dart';
+import 'package:learner_ui/picture.dart';
+import 'package:learner_ui/source.dart';
 import 'package:learner_ui/composition/network/book.dart';
 import 'package:learner_ui/composition/network/desk.dart';
 import 'package:learner_ui/lesson.dart';
@@ -40,8 +43,17 @@ class _LessonPreviewState extends State<LessonPreview> {
         : '',
   );
 
+  late final attached = Attachments(
+    sources: const [],
+    held: [
+      if (widget.frame == LessonFrame.material)
+        AttachedText(const SourceFile(name: 'My notes on scale.md', pages: [])),
+    ],
+  );
+
   @override
   void dispose() {
+    attached.dispose();
     draft.dispose();
     super.dispose();
   }
@@ -65,27 +77,25 @@ class _LessonPreviewState extends State<LessonPreview> {
                   NetworkDesk(book: drawing, inLesson: true, leave: () {}),
               phase: phase,
               draft: draft,
-              material: widget.frame == LessonFrame.material
-                  ? 'My notes on scale'
-                  : null,
-              dropMaterial: () {},
+              attached: attached,
               exchanges: [
                 if (widget.frame != LessonFrame.request) ...[
                   (
                     order: 0,
                     question: null,
-                    picture: null,
-                    material: null,
+                    added: const Added(),
                     request: 'How can I measure a tree without climbing it?',
                     reply:
                         'You have a metre stick and a sunny afternoon. What could you compare?',
                   ),
                   (
                     order: 1,
-                    picture: null,
-                    material: widget.frame == LessonFrame.material
-                        ? 'Similar triangles, chapter 4'
-                        : null,
+                    added: Added(
+                      texts: [
+                        if (widget.frame == LessonFrame.material)
+                          'Similar triangles, chapter 4',
+                      ],
+                    ),
                     request: 'The lengths of their shadows.',
                     question: switch (widget.frame) {
                       LessonFrame.number => const StudyQuestion(

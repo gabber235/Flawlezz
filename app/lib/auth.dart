@@ -378,8 +378,10 @@ enum MaterialFailure implements Exception {
     'This text is no longer in your Library. Go back and reopen the Library.',
   ),
   lessonFull(
-    'This lesson already has three texts. Start a new lesson to use another.',
-  );
+    'This lesson already has three pasted texts. Start a new lesson to paste another.',
+  ),
+  tooLong('This document is too long. Add just the part you want to study.'),
+  empty('This document has nothing to read.');
 
   const MaterialFailure(this.message);
   final String message;
@@ -408,13 +410,17 @@ enum LessonRejection implements Exception {
 /// One short-lived batch of calls with the same identity.
 class Convex {
   Convex(this.auth, this._jwt);
+  static const _patience = Duration(seconds: 15);
   final Auth auth;
   String _jwt;
 
   Future<Object?> query(String path, [Map<String, Object> args = const {}]) =>
       _call('query', path, args);
-  Future<Object?> action(String path, Map<String, Object> args) =>
-      _call('action', path, args);
+  Future<Object?> action(
+    String path,
+    Map<String, Object> args, {
+    Duration patience = _patience,
+  }) => _call('action', path, args, patience: patience);
   Future<Object?> mutation(String path, Map<String, Object> args) =>
       _call('mutation', path, args);
 
@@ -425,10 +431,11 @@ class Convex {
     String path,
     Map<String, Object> args,
     bool again,
+    Duration patience,
   ) async {
     if (again) return auth.expire();
     _jwt = await auth.jwt(fresh: true);
-    return _call(kind, path, args, again: true);
+    return _call(kind, path, args, again: true, patience: patience);
   }
 
   Future<Object?> _call(
@@ -436,6 +443,7 @@ class Convex {
     String path,
     Map<String, Object> args, {
     bool again = false,
+    Duration patience = _patience,
   }) async {
     final request = http.Request('POST', auth.deployment.resolve('/api/$kind'))
       ..followRedirects = false
@@ -445,8 +453,10 @@ class Convex {
     final response = await auth.client
         .send(request)
         .then(http.Response.fromStream)
-        .timeout(const Duration(seconds: 15));
-    if (response.statusCode == 401) return _signIn(kind, path, args, again);
+        .timeout(patience);
+    if (response.statusCode == 401) {
+      return _signIn(kind, path, args, again, patience);
+    }
     if (response.statusCode == 429) throw AuthFailure.limited;
     if (response.statusCode != 200 && response.statusCode != 560) {
       throw AuthFailure.unavailable;
@@ -458,13 +468,17 @@ class Convex {
       case {'status': 'error', 'errorData': final reason}:
         switch (reason) {
           case 'Sign in first':
-            return _signIn(kind, path, args, again);
+            return _signIn(kind, path, args, again, patience);
           case 'Your Library is full: remove a material first':
             throw MaterialFailure.full;
           case 'This material is not in your Library':
             throw MaterialFailure.removed;
           case 'This lesson already has three texts':
             throw MaterialFailure.lessonFull;
+          case 'This document is too long':
+            throw MaterialFailure.tooLong;
+          case 'This document has nothing to read':
+            throw MaterialFailure.empty;
           case 'Proposal changed':
             throw HomeFailure.changed;
           case 'This lesson is not yours':

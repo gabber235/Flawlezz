@@ -6,7 +6,6 @@ import 'lesson.dart' show Answered, Exchange;
 import 'lesson_ink.dart';
 import 'lesson_key.dart';
 import 'lesson_notebook.dart';
-import 'added_text.dart';
 import 'picture.dart';
 import 'study.dart';
 
@@ -61,18 +60,10 @@ class LessonWrap extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 const SizedBox(height: 2),
-                if (one.answer.picture case final shown?)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4, bottom: 4),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: LearnerPicture(shown, width: 112, height: 84),
-                    ),
-                  ),
-                if (one.answer.material case final title?)
+                if (one.answer.added.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: AddedText(title),
+                    child: AddedFiles(one.answer.added, width: 112, height: 84),
                   ),
                 if (one.answer.request.isNotEmpty)
                   Text(

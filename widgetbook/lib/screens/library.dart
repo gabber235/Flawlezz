@@ -107,7 +107,22 @@ Measure the diameter at breast height, 1.3 metres above the ground. On a slope, 
         }
         return texts[source.id] ?? _text;
       },
-      pick: () async => SourceFile(name: 'Measuring a forest.md', text: _text),
+      pick: () async => [
+        () async =>
+            const SourceFile(name: 'Measuring a forest.md', pages: [_text]),
+      ],
+      keep: (file, key) async {
+        await _reach();
+        final saved = (
+          id: key,
+          title: file.title,
+          characters: file.pages.join().runes.length,
+          addedAt: DateTime(2026, 3, 10),
+        );
+        texts[key] = file.pages.join('\n\n');
+        setState(() => sources = [saved, ...?sources]);
+        return saved;
+      },
       save: (draft, key) async {
         await _reach();
         final saved = (

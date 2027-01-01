@@ -4,7 +4,7 @@
 
 import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api.js";
-import type { Id } from "./_generated/dataModel.js";
+import type { Doc, Id } from "./_generated/dataModel.js";
 import {
 	type ActionCtx,
 	internalMutation,
@@ -19,6 +19,8 @@ export const pictureLimits = {
 	bytes: 3 * 1024 * 1024,
 	// How many a learner may have uploaded without sending them.
 	unsent: 20,
+	// How many go with one message.
+	message: 10,
 };
 
 const day = 24 * 60 * 60 * 1000;
@@ -95,7 +97,7 @@ export async function sayOnce(
 	conversation: { userId: string; threadId: string },
 	said: {
 		text: string;
-		picture?: Id<"pictures">;
+		pictures?: Id<"pictures">[];
 		/** What the learner said aloud of `text`, for the tutor to hear. */
 		recordings?: Id<"recordings">[];
 	},
@@ -103,51 +105,69 @@ export async function sayOnce(
 		message: Awaited<ReturnType<typeof learnerMessage>>,
 	) => Promise<{ messageId: string }>,
 ): Promise<string> {
-	const message = await learnerMessage(ctx, conversation, said);
-	const before = said.picture && (await ctx.db.get(said.picture));
-	if (before && before.messageId) return before.messageId;
+	const shown = await shownBy(ctx, conversation, said.pictures ?? []);
+	const message = await learnerMessage(ctx, said.text, shown);
+	const before = shown.find((picture) => picture.messageId)?.messageId;
+	if (before) return before;
 	const { messageId } = await save(message);
 	await hearIn(ctx, conversation.userId, message, said.recordings);
-	if (!said.picture) return messageId;
 	const { threadId } = conversation;
-	await ctx.db.patch(said.picture, { threadId, messageId });
+	for (const { _id } of shown) {
+		await ctx.db.patch("pictures", _id, { threadId, messageId });
+	}
 	return messageId;
 }
 
+/** The learner's own pictures `ids`. A picture belongs to one conversation. */
+async function shownBy(
+	ctx: MutationCtx,
+	{ userId, threadId }: { userId: string; threadId: string },
+	ids: Id<"pictures">[],
+): Promise<Doc<"pictures">[]> {
+	if (ids.length > pictureLimits.message) {
+		throw new ConvexError("These are too many pictures for one message");
+	}
+	return await Promise.all(
+		ids.map(async (id) => {
+			const picture = await ctx.db.get("pictures", id);
+			if (
+				picture?.userId !== userId ||
+				(picture.threadId ?? threadId) !== threadId
+			) {
+				throw new ConvexError("This picture is gone");
+			}
+			return picture;
+		}),
+	);
+}
+
 /**
- * What a learner said as the tutor's Agent saves it, with the picture they showed. The tag names
+ * What a learner said as the tutor's Agent saves it, with the pictures they showed. The tag names
  * the turn, so recall can place its notes after this message in every later turn
  * (convex/recall.ts); without words there is nothing to recall by. Providers ignore an option
  * they don't know.
  */
 async function learnerMessage(
 	ctx: MutationCtx,
-	conversation: { userId: string; threadId: string },
-	said: { text: string; picture?: Id<"pictures"> },
+	said: string,
+	pictures: Doc<"pictures">[],
 ) {
-	const text = said.text.trim();
+	const text = said.trim();
 	const tag = { providerOptions: { flawlezz: { turn: crypto.randomUUID() } } };
-	if (!said.picture) {
+	if (!pictures.length) {
 		if (!text) throw new ConvexError("Say something first");
 		return { role: "user" as const, content: text, ...tag };
 	}
-	const picture = await ctx.db.get(said.picture);
-	const { userId, threadId } = conversation;
-	// A picture belongs to one conversation.
-	if (
-		picture?.userId !== userId ||
-		(picture.threadId ?? threadId) !== threadId
-	) {
-		throw new ConvexError("This picture is gone");
-	}
-	const url = await ctx.storage.getUrl(picture.file);
-	if (!url) throw new ConvexError("This picture is gone");
+	const images = await Promise.all(
+		pictures.map(async ({ file, type }) => {
+			const url = await ctx.storage.getUrl(file);
+			if (!url) throw new ConvexError("This picture is gone");
+			return { type: "image" as const, image: url, mediaType: type };
+		}),
+	);
 	return {
 		role: "user" as const,
-		content: [
-			...(text ? [{ type: "text" as const, text }] : []),
-			{ type: "image" as const, image: url, mediaType: picture.type },
-		],
+		content: [...(text ? [{ type: "text" as const, text }] : []), ...images],
 		...(text ? tag : {}),
 	};
 }

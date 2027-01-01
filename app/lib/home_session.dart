@@ -7,12 +7,14 @@ import 'package:learner_ui/home.dart';
 import 'package:learner_ui/history.dart';
 import 'package:learner_ui/keys.dart';
 import 'package:learner_ui/picture.dart';
+import 'package:learner_ui/source.dart';
 import 'package:learner_ui/voice.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
 import 'backoff.dart';
 import 'connections.dart';
+import 'documents.dart';
 import 'file_drop.dart';
 import 'lessons.dart';
 import 'kept_words.dart';
@@ -26,13 +28,14 @@ import 'visit.dart';
 typedef HomeChat = ({
   List<Turn> turns,
   String draft,
-  HeldPicture? picture,
+  List<Attachment> attached,
   Outgoing? late,
 });
-const HomeChat nothingSaid = (turns: [], draft: '', picture: null, late: null);
+const HomeChat nothingSaid = (turns: [], draft: '', attached: [], late: null);
 
-/// A message as it was sent, and the last turn before it.
-typedef Outgoing = ({int after, String text, String? picture});
+/// A message as it was sent, and the last turn before it. [added] is null until
+/// everything that goes along has been handed over.
+typedef Outgoing = ({int after, String text, Added? added});
 
 class HomeSession extends StatefulWidget {
   const HomeSession({
@@ -63,7 +66,7 @@ class HomeSession extends StatefulWidget {
   final void Function(String visit, HomeChat said)? remember;
 
   /// Where a picture can come from, on this device unless a test says so.
-  final List<PictureSource>? pictures;
+  final List<AttachmentSource>? pictures;
 
   /// What this device keeps of lessons and of the unsent message.
   final SceneDrafts? drafts;
@@ -89,10 +92,10 @@ class _HomeSessionState extends State<HomeSession> {
   late HomeVisit visit = widget.visit;
   late final AppLifecycleListener lifecycle;
   late final draft = TextEditingController(text: widget.remembered.draft);
-  late final picture = PictureDraft(
-    sources: widget.pictures ?? pictureSources,
+  late final attached = Attachments(
+    sources: [...widget.pictures ?? pictureSources, documentSource],
     pasted: pastedPicture,
-    held: widget.remembered.picture,
+    held: widget.remembered.attached,
   );
 
   /// Keeps the message on this device until it is sent.
@@ -111,8 +114,6 @@ class _HomeSessionState extends State<HomeSession> {
   Proposal? proposal;
   String? thread, notice;
 
-  /// The text that opened the Library, when it was dropped here.
-  List<XFile>? dropped;
   bool busy = false, closing = false, interrupted = false, received = false;
   bool hidden = false;
   bool _covered = false, _deferredResume = false;
@@ -265,7 +266,7 @@ class _HomeSessionState extends State<HomeSession> {
     feed?.cancel();
     words?.dispose();
     draft.dispose();
-    picture.dispose();
+    attached.dispose();
     spoken.dispose();
     super.dispose();
   }
@@ -348,7 +349,7 @@ class _HomeSessionState extends State<HomeSession> {
           visit = HomeVisit.fresh(visit.provider, at);
         });
         draft.clear();
-        picture.clear();
+        attached.clear();
         turns = [];
         sent = late = arriving = null;
         stopping = null;
@@ -372,7 +373,7 @@ class _HomeSessionState extends State<HomeSession> {
     widget.remember?.call(visit.key, (
       turns: turns,
       draft: draft.text,
-      picture: picture.picture,
+      attached: attached.items,
       late: sent ?? late,
     ));
     await _stop();
@@ -529,7 +530,7 @@ class _HomeSessionState extends State<HomeSession> {
       turns = rows;
       _dropArrived();
       // Also when it was sent before this screen was last left.
-      if (picture.settle(rows.map((t) => t.picture)) case final words?) {
+      if (attached.settle(rows.map((t) => t.added)) case final words?) {
         if (draft.text.trim() == words) draft.clear();
       }
       if (sent ?? late case final pending?) {
@@ -538,9 +539,10 @@ class _HomeSessionState extends State<HomeSession> {
               t.speaker == Speaker.learner &&
               t.order > pending.after &&
               t.text == pending.text &&
-              t.picture == pending.picture,
+              t.added == pending.added,
         )) {
           if (draft.text.trim() == pending.text) draft.clear();
+          attached.delivered();
           sent = late = null;
           notice = null;
         } else if (!received) {
@@ -567,15 +569,19 @@ class _HomeSessionState extends State<HomeSession> {
     if (busy ||
         waiting ||
         interrupted ||
-        picture.reading ||
-        (text.isEmpty && !picture.held)) {
+        attached.reading ||
+        (text.isEmpty && !attached.held)) {
       return;
     }
     if (!hasKeys) FocusScope.of(context).unfocus();
     draft.text = text;
     final after = turns.last.order;
-    // Until it has an address, no message can be taken for this one.
-    sent = (after: after, text: text, picture: picture.held ? '' : null);
+    // Until it is handed over, no message can be taken for this one.
+    sent = (
+      after: after,
+      text: text,
+      added: attached.held ? null : const Added(),
+    );
     late = arriving = null;
     words?.sending(after);
     notice = null;
@@ -585,30 +591,56 @@ class _HomeSessionState extends State<HomeSession> {
       try {
         uploading = true;
         final List<String> recordings;
-        final Upload? shown;
+        final Handover along;
         try {
           recordings = await widget.lessons.record(spoken, text);
-          shown = await picture.upload(text, widget.lessons.upload);
+          along = await attached.upload(
+            text,
+            picture: widget.lessons.upload,
+            document: widget.lessons.keep,
+          );
         } finally {
           uploading = false;
         }
         if (!active) return;
-        sent = (after: after, text: text, picture: shown?.url);
+        sent = (after: after, text: text, added: along.added);
         _arm();
         await widget.lessons.sendHome(
           thread!,
           text,
-          picture: shown?.name,
+          pictures: along.pictures,
+          materials: along.materials,
           recordings: recordings,
         );
       } on PictureFailure catch (reason) {
         // Nothing was sent, and the draft is still there to send.
         if (!active) return;
         timeout?.cancel();
-        if (reason == PictureFailure.gone) picture.forget();
+        if (reason == PictureFailure.gone) attached.forgetPictures();
         setState(() {
           sent = null;
           if (!interrupted) notice = reason.message;
+        });
+      } on LibraryFailure catch (reason) {
+        // Nothing was sent, and the draft is still there to send.
+        if (!active) return;
+        timeout?.cancel();
+        setState(() {
+          sent = null;
+          if (!interrupted) notice = reason.message;
+        });
+      } on MaterialFailure catch (reason) {
+        // Nothing was sent. The rest can go without what the Library had.
+        if (!active) return;
+        timeout?.cancel();
+        attached.forgetTexts();
+        setState(() {
+          sent = null;
+          if (!interrupted) {
+            notice = reason == MaterialFailure.removed
+                ? 'A file is no longer in your Library and was removed from your message. Check your message and send it again.'
+                : reason.message;
+          }
         });
       } on LessonRejection {
         sent = null;
@@ -652,14 +684,6 @@ class _HomeSessionState extends State<HomeSession> {
   Future<void> _enter(ActiveLesson lesson) async {
     await widget.onStarted(lesson);
     if (mounted) await _exit(() => widget.onLesson(lesson));
-  }
-
-  /// Enters a lesson that took the draft along as its first message.
-  Future<void> _enterAsking(ActiveLesson lesson) async {
-    await widget.onStarted(lesson);
-    if (!mounted) return;
-    draft.clear();
-    await _exit(() => widget.onLesson(lesson));
   }
 
   void _loadHistory(_History current) {
@@ -786,39 +810,23 @@ class _HomeSessionState extends State<HomeSession> {
     over: _section(),
   );
 
-  void _dropped(List<XFile> files) {
-    if (files.length == 1 && isSource(files.single)) {
-      FocusScope.of(context).unfocus();
-      setState(() {
-        dropped = files;
-        attaching = true;
-      });
-    } else {
-      picture.takeFrom(() => droppedPicture(files));
-    }
-  }
+  void _dropped(List<XFile> files) => attached.readAll(readDropped(files));
 
   Widget? _section() {
     if (library || attaching) {
+      void close() => setState(() => attaching = library = false);
       return LibraryScreen(
-        attach: attaching,
-        ask: attaching ? draft : null,
-        dropped: dropped,
-        showPage: (page) {
-          setState(() {
-            attaching = library = false;
-            dropped = null;
-          });
-          picture.put(page);
-        },
         auth: widget.auth,
         launchKeys: launchKeys,
         provider: visit.provider,
-        enter: attaching ? _enterAsking : _enter,
-        back: () => setState(() {
-          attaching = library = false;
-          dropped = null;
-        }),
+        enter: attaching ? null : _enter,
+        add: attaching
+            ? (sources) {
+                close();
+                sources.forEach(attached.add);
+              }
+            : null,
+        back: close,
         onExpired: () => _run(() => _exit(widget.onExpired)),
       );
     }
@@ -886,7 +894,7 @@ class _HomeSessionState extends State<HomeSession> {
       turns: turns,
       draft: draft,
       spoken: spoken,
-      picture: picture,
+      attached: attached,
       proposal: !pending || (busy && shown == visit.pending!.proposalId)
           ? proposal
           : null,
@@ -909,7 +917,7 @@ class _HomeSessionState extends State<HomeSession> {
               !received ||
               sent != null ||
               // The first words of the tutor are what the rest answers to.
-              turns.every((t) => t.text.isEmpty && t.picture == null) ||
+              turns.every((t) => t.text.isEmpty && t.added.isEmpty) ||
               turns.last.order == stopping ||
               !waiting
           ? null

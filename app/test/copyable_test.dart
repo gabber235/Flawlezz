@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:learner_ui/conversation.dart';
 import 'package:learner_ui/copyable.dart';
 import 'package:learner_ui/lesson_notebook.dart';
 import 'package:learner_ui/question.dart';
@@ -69,8 +70,7 @@ void main() {
     var chosen = 0;
     const turn = (
       order: 0,
-      picture: null,
-      material: null,
+      added: Added(),
       request: '',
       reply: r'Pressure is $\frac{F}{A}$.',
       question: StudyQuestion(kind: 'number', prompt: 'What doubles it?'),

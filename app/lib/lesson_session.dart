@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart' show XFile;
 import 'package:learner_ui/composition/network/book.dart';
@@ -8,35 +7,33 @@ import 'package:learner_ui/keys.dart';
 import 'package:learner_ui/lesson.dart';
 import 'package:learner_ui/lesson_wrap.dart';
 import 'package:learner_ui/covered.dart';
-import 'package:learner_ui/library.dart' show SavedSource;
 import 'package:learner_ui/picture.dart';
+import 'package:learner_ui/source.dart';
 import 'package:learner_ui/voice.dart';
 import 'package:learner_ui/study.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
 import 'backoff.dart';
+import 'documents.dart';
 import 'file_drop.dart';
 import 'kept_words.dart';
 import 'lessons.dart';
-import 'library.dart' show isSource;
 import 'network_lesson.dart';
 import 'picture.dart';
 import 'scene_draft.dart';
 import 'scene_session.dart';
 
 /// What the learner had ready when a lesson could not take it.
-typedef Unsent = ({String text, Uint8List? picture, SavedSource? material});
+typedef Unsent = ({String text, List<Attachment> attached});
 
-/// The learner's Library over the lesson, to pick a text that goes with their
-/// next message.
+/// The learner's Library over the lesson, to pick something that goes with
+/// their next message.
 typedef LibraryPicker =
     Widget Function({
-      required ValueChanged<SavedSource> add,
+      required ValueChanged<List<SavedSource>> add,
       required VoidCallback back,
       required VoidCallback onExpired,
-      required ValueChanged<Uint8List> showPage,
-      List<XFile>? dropped,
     });
 
 /// One authenticated lesson. Supply a threadId to resume without starting one.
@@ -75,9 +72,9 @@ class LessonSession extends StatefulWidget {
   final void Function(String threadId, Unsent? unsent)? keep;
 
   /// Where a picture can come from, on this device unless a test says so.
-  final List<PictureSource>? pictures;
+  final List<AttachmentSource>? pictures;
 
-  /// Without it no text can be added.
+  /// Without it nothing from the Library can be added.
   final LibraryPicker? library;
   final bool tutorFirst;
 
@@ -106,20 +103,16 @@ enum _Unsaved { keep, discard }
 
 class _LessonSessionState extends State<LessonSession> {
   late final draft = TextEditingController(text: widget.opening?.text);
-  late final picture = PictureDraft(
+  late final attached = Attachments(
     sources: [
       if (widget.scenes == SceneMode.off) _drawing,
       ...widget.pictures ?? pictureSources,
+      documentSource,
     ],
     pasted: pastedPicture,
-    held: switch (widget.opening?.picture) {
-      null => null,
-      final bytes => (bytes: bytes, upload: null, text: ''),
-    },
+    held: widget.opening?.attached,
   );
 
-  /// The Library text that goes with the draft.
-  late SavedSource? material = widget.opening?.material;
   bool picking = false;
 
   /// Keeps the answer on this device until it is sent.
@@ -128,10 +121,8 @@ class _LessonSessionState extends State<LessonSession> {
   /// An answer from an earlier visit that was on its way when it ended.
   Words? arriving;
 
-  /// The text that opened the Library, when it was dropped here.
-  List<XFile>? dropped;
   late String? thread = widget.threadId;
-  late final PictureSource _drawing = (
+  late final _drawing = AttachmentSource.picture(
     label: 'Attach my drawing',
     icon: Icons.draw_outlined,
     take: () async {
@@ -174,7 +165,7 @@ class _LessonSessionState extends State<LessonSession> {
   bool asking = false;
 
   // Match a new learner row, even when two answers have identical text.
-  ({int after, String text, String? picture, SavedSource? material})? pending;
+  ({int after, String text, Added added})? pending;
   bool uncertain = false;
   bool retryReply = false;
 
@@ -223,8 +214,7 @@ class _LessonSessionState extends State<LessonSession> {
       arriving = null;
       if (draft.text.trim() != text) return;
       draft.clear();
-      picture.clear();
-      material = null;
+      attached.clear();
     }
   }
 
@@ -251,7 +241,7 @@ class _LessonSessionState extends State<LessonSession> {
     scene?.dispose();
     words?.dispose();
     draft.dispose();
-    picture.dispose();
+    attached.dispose();
     spoken.dispose();
     super.dispose();
   }
@@ -291,7 +281,7 @@ class _LessonSessionState extends State<LessonSession> {
     await write;
     return !answering ||
         pending != null ||
-        (draft.text.trim().isEmpty && !picture.held && material == null);
+        (draft.text.trim().isEmpty && !attached.held);
   }
 
   /// Asks what to do with work the account does not have. False stays.
@@ -359,9 +349,10 @@ class _LessonSessionState extends State<LessonSession> {
     final rejected = !expired && phase == LessonPhase.blocked;
     await (rejected || finished ? words?.forget() : words?.save());
     if (mounted) {
-      final unsent =
-          draft.text.trim().isNotEmpty || picture.held || material != null
-          ? (text: draft.text, picture: picture.bytes, material: material)
+      // Another lesson can't take an upload that was meant for this one.
+      attached.forgetPictures();
+      final unsent = draft.text.trim().isNotEmpty || attached.held
+          ? (text: draft.text, attached: attached.items)
           : null;
       if (thread case final id?) {
         widget.keep?.call(id, rejected || finished ? null : unsent);
@@ -420,8 +411,8 @@ class _LessonSessionState extends State<LessonSession> {
     if (!active ||
         write != null ||
         phase != LessonPhase.ready ||
-        picture.reading ||
-        (text.isEmpty && !picture.held && material == null)) {
+        attached.reading ||
+        (text.isEmpty && !attached.held)) {
       return;
     }
     // A phone keyboard makes room for the reply.
@@ -436,38 +427,19 @@ class _LessonSessionState extends State<LessonSession> {
     });
   }
 
-  /// A lesson sends every text it has to the tutor on each turn, so the server
-  /// takes no more than this.
-  static const _mostTexts = 3;
+  void _dropped(List<XFile> files) => attached.readAll(readDropped(files));
 
-  void _dropped(List<XFile> files) {
-    if (widget.library != null && files.length == 1 && isSource(files.single)) {
-      _pickMaterial(files);
-    } else {
-      picture.takeFrom(() => droppedPicture(files));
-    }
-  }
-
-  void _pickMaterial([List<XFile>? files]) {
-    if (exchanges.where((e) => e.material != null).length >= _mostTexts) {
-      setState(() => notice = MaterialFailure.lessonFull.message);
-      return;
-    }
+  void _pickMaterial() {
     FocusScope.of(context).unfocus();
-    setState(() {
-      picking = true;
-      dropped = files;
-    });
+    setState(() => picking = true);
   }
 
   Future<void> _submit(String text) async {
     try {
-      final added = material;
-      // The server takes one upload once. With another text along it is another
-      // message, so it needs an upload of its own.
-      final shown = await picture.upload(
-        [text, ?added?.id].join('\n'),
-        widget.lessons.upload,
+      final along = await attached.upload(
+        text,
+        picture: widget.lessons.upload,
+        document: widget.lessons.keep,
       );
       if (!active) return;
       final recordings = await widget.lessons.record(spoken, text);
@@ -482,16 +454,15 @@ class _LessonSessionState extends State<LessonSession> {
       pending = (
         after: exchanges.lastOrNull?.order ?? -1,
         text: text,
-        picture: shown?.url,
-        material: added,
+        added: along.added,
       );
       arriving = null;
       words?.sending(pending!.after);
       await widget.lessons.send(
         thread!,
         text,
-        picture: shown?.name,
-        material: added?.id,
+        pictures: along.pictures,
+        materials: along.materials,
         recordings: recordings,
       );
       if (!active) return;
@@ -504,23 +475,32 @@ class _LessonSessionState extends State<LessonSession> {
       // Nothing was sent, and the draft is still there to send.
       if (!active) return;
       pending = null;
-      if (reason == PictureFailure.gone) picture.forget();
+      if (reason == PictureFailure.gone) attached.forgetPictures();
       // Without its updates the lesson must reconnect before it can send.
       if (phase == LessonPhase.interrupted) return;
       setState(() {
         phase = LessonPhase.ready;
         notice = reason.message;
       });
-    } on MaterialFailure catch (reason) {
-      // Nothing was sent. The words and picture can still go without the text.
+    } on LibraryFailure catch (reason) {
+      // Nothing was sent, and the draft is still there to send.
       if (!active) return;
       pending = null;
-      material = null;
+      if (phase == LessonPhase.interrupted) return;
+      setState(() {
+        phase = LessonPhase.ready;
+        notice = reason.message;
+      });
+    } on MaterialFailure catch (reason) {
+      // Nothing was sent. The rest can still go without what the Library had.
+      if (!active) return;
+      pending = null;
+      attached.forgetTexts();
       if (phase == LessonPhase.interrupted) return;
       setState(() {
         phase = LessonPhase.ready;
         notice = reason == MaterialFailure.removed
-            ? 'This text was deleted from your Library. Choose another text.'
+            ? 'A file is no longer in your Library and was removed from your message. Check your message and send it again.'
             : reason.message;
       });
     } on LessonRejection catch (reason) {
@@ -732,8 +712,7 @@ class _LessonSessionState extends State<LessonSession> {
         rows.add((
           order: turn.order,
           request: turn.text,
-          picture: turn.picture,
-          material: turn.material,
+          added: turn.added,
           reply: '',
           question: null,
         ));
@@ -741,8 +720,7 @@ class _LessonSessionState extends State<LessonSession> {
         rows.add((
           order: turn.order,
           request: '',
-          picture: null,
-          material: null,
+          added: const Added(),
           reply: turn.text,
           question: turn.question,
         ));
@@ -751,8 +729,7 @@ class _LessonSessionState extends State<LessonSession> {
         rows.add((
           order: last.order,
           request: last.request,
-          picture: last.picture,
-          material: last.material,
+          added: last.added,
           question: turn.question ?? last.question,
           reply: [
             if (last.reply.isNotEmpty) last.reply,
@@ -777,13 +754,11 @@ class _LessonSessionState extends State<LessonSession> {
         (e) =>
             e.order > sent.after &&
             e.request == sent.text &&
-            e.picture == sent.picture &&
-            e.material == sent.material?.title,
+            e.added == sent.added,
       )) {
         // A delayed write can arrive after the draft became editable again.
         if (draft.text.trim() == sent.text) draft.clear();
-        picture.settle([sent.picture]);
-        if (material?.id == sent.material?.id) material = null;
+        attached.delivered();
         pending = null;
         uncertain = false;
       } else if (uncertain) {
@@ -807,17 +782,12 @@ class _LessonSessionState extends State<LessonSession> {
     child: Covered(
       over: picking
           ? widget.library!(
-              add: (source) => setState(() {
-                material = source;
-                picking = false;
-              }),
+              add: (sources) {
+                setState(() => picking = false);
+                sources.forEach(attached.add);
+              },
               back: () => setState(() => picking = false),
               onExpired: () => _leave(sessionExpired: true),
-              dropped: dropped,
-              showPage: (page) {
-                setState(() => picking = false);
-                picture.put(page);
-              },
             )
           : null,
       under: FileDrop(
@@ -865,10 +835,8 @@ class _LessonSessionState extends State<LessonSession> {
           manage: retryReply && fixable ? widget.manage : null,
           draft: draft,
           spoken: spoken,
-          picture: picture,
-          material: material?.title,
+          attached: attached,
           addMaterial: widget.library == null ? null : _pickMaterial,
-          dropMaterial: () => setState(() => material = null),
           drawing: drawn && board.currentState?.blank == false
               ? _drawing
               : null,

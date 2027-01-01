@@ -57,7 +57,7 @@ class Learner extends StatelessWidget {
   final DateTime Function() now;
 
   /// Where a picture can come from, on this device unless a test says so.
-  final List<PictureSource>? pictures;
+  final List<AttachmentSource>? pictures;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -169,7 +169,7 @@ Future<void> _chooseExperiment(BuildContext context) async {
 
 class _Gate extends StatefulWidget {
   const _Gate(this.auth, this.lessons, this.now, this.pictures);
-  final List<PictureSource>? pictures;
+  final List<AttachmentSource>? pictures;
   final DateTime Function() now;
   final Lessons lessons;
   final Auth auth;
@@ -573,16 +573,8 @@ class _GateState extends State<_Gate> {
           pictures: widget.pictures,
           provider: selected,
           threadId: threadId,
-          library:
-              ({
-                required add,
-                required back,
-                required onExpired,
-                dropped,
-                required showPage,
-              }) => LibraryScreen(
-                dropped: dropped,
-                showPage: showPage,
+          library: ({required add, required back, required onExpired}) =>
+              LibraryScreen(
                 auth: widget.auth,
                 provider: selected,
                 add: add,

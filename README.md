@@ -8,7 +8,7 @@ Say what you want to learn and why. Your tutor adapts each short lesson to how y
 ## What works today
 
 - **A tutor to come home to.** Choose what to work on or ask for a recommendation. Tell it you only have five minutes and the plan changes.
-- **Your own materials.** Paste notes or open a text, Markdown, PDF, Word or PowerPoint file, check the contents, and start a lesson from your Library.
+- **Your own materials.** Drop several pictures and documents into a message and the tutor works out what to read. You can also start a lesson from your Library.
 - **Interactive questions.** Every question is open. Reason it through in your own words, draw it or work out a number. Try the offline lesson on the sign-in screen.
 - **Lessons by voice or typing.** Think aloud for as long as you like; silence never sends anything. The tutor finds out what you already know with real questions, then helps you work out the rest yourself ([why it teaches this way](docs/teaching.md)).
 - **Pick up where you left off.** A lesson reopens where you left it, even after a restart.

@@ -4,8 +4,8 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:learner/library.dart';
-import 'package:learner_ui/library.dart';
+import 'package:learner/documents.dart';
+import 'package:learner_ui/source.dart';
 
 const _names =
     'xmlns:w="w" xmlns:r="r" xmlns:a="a" xmlns:p="p" xmlns:m="m" xmlns:mc="mc" '
@@ -76,7 +76,7 @@ String line(String text, {String look = ''}) =>
 
 void main() {
   test('a Word file keeps its headings, lists and tables', () async {
-    final source = await readSource(
+    final source = await readDocument(
       word(
         [
           par('Bodem', look: '<w:pStyle w:val="Kop1"/>'),
@@ -108,7 +108,7 @@ void main() {
             '<w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num>',
       ),
     );
-    expect(source.text, '''
+    expect(source.pages.join('\n\n'), '''
 # Bodem
 
 Soil holds water & air.
@@ -128,7 +128,7 @@ Sand | light''');
         '<w:r><w:rPr>$look</w:rPr><w:t>$text</w:t></w:r>';
     const raised = '<w:vertAlign w:val="superscript"/>';
     String m(String text) => '<m:r><m:t>$text</m:t></m:r>';
-    final source = await readSource(
+    final source = await readDocument(
       word(
         '<w:p>${run('10')}${run('-', raised)}${run('6', raised)}'
         '${run(' on the 1')}${run('st', raised)}${run(' day')}'
@@ -139,7 +139,10 @@ Sand | light''');
         '${m('y')}</m:e></m:rad></m:oMath></w:p>',
       ),
     );
-    expect(source.text, '10^-6 on the 1st day\n\n(a+b)/2=x^(n+1)+√(y)');
+    expect(
+      source.pages.join('\n\n'),
+      '10^-6 on the 1st day\n\n(a+b)/2=x^(n+1)+√(y)',
+    );
   });
 
   test('numbers read as the document shows them', () async {
@@ -150,7 +153,7 @@ Sand | light''');
         '<w:abstractNum w:abstractNumId="$id">$levels</w:abstractNum>';
     String list(int id, int shape, [String more = '']) =>
         '<w:num w:numId="$id"><w:abstractNumId w:val="$shape"/>$more</w:num>';
-    final source = await readSource(
+    final source = await readDocument(
       word(
         [
           par(
@@ -188,7 +191,7 @@ Sand | light''');
         ].join(),
       ),
     );
-    expect(source.text, '''
+    expect(source.pages.join('\n\n'), '''
 # 1 Soil
 
   1.1) Weigh the clay.
@@ -212,10 +215,10 @@ iv. Four
       (r('2') + half('2'), '2(1/2)'),
       (squared('x') + r('y'), 'x^2 y'),
     ]) {
-      final source = await readSource(
+      final source = await readDocument(
         word('<w:p><m:oMath>$formula</m:oMath></w:p>'),
       );
-      expect(source.text, text);
+      expect(source.pages.join('\n\n'), text);
     }
   });
 
@@ -224,7 +227,7 @@ iv. Four
     for (var i = 0; i < 40; i++) {
       nested = '<w:tbl><w:tr><w:tc>$nested</w:tc></w:tr></w:tbl>';
     }
-    expect((await readSource(word(nested))).text, 'Deep');
+    expect((await readDocument(word(nested))).pages, ['Deep']);
 
     // More text than is allowed, in a file that claims it is one byte.
     const size = 61 * 1024 * 1024;
@@ -255,20 +258,20 @@ iv. Four
     }
     expect(changed, 1);
     await expectLater(
-      readSource(XFile.fromData(bytes, name: 'a.docx', path: 'a.docx')),
+      readDocument(XFile.fromData(bytes, name: 'a.docx', path: 'a.docx')),
       throwsA(isA<LibraryFailure>()),
     );
   });
 
   test('a paragraph without end can still be chosen in parts', () async {
     final long = 'Clay holds water. ' * 2500;
-    final source = await readSource(word(par(long)));
+    final source = await readDocument(word(par(long)));
     expect(source.pages.length, greaterThan(9));
     expect(source.pages.join(' '), long.trim());
   });
 
   test('removed words and copies for older versions stay out', () async {
-    final source = await readSource(
+    final source = await readDocument(
       word(
         '<w:p><w:r><w:t>Kept.</w:t></w:r>'
         '<w:moveFrom><w:r><w:t>Moved.</w:t></w:r></w:moveFrom>'
@@ -278,12 +281,12 @@ iv. Four
         '</mc:AlternateContent></w:r></w:p>',
       ),
     );
-    expect(source.text, 'Kept.\n\nIn a box.');
+    expect(source.pages.join('\n\n'), 'Kept.\n\nIn a box.');
   });
 
   test('a long Word file splits at headings without losing a word', () async {
     const heading = '<w:outlineLvl w:val="0"/>';
-    final source = await readSource(
+    final source = await readDocument(
       word(
         [
           for (var i = 1; i <= 4; i++)
@@ -294,9 +297,8 @@ iv. Four
     expect(source.pages.map((part) => part.split('\n').first), [
       for (var i = 1; i <= 4; i++) '# Chapter $i',
     ]);
-    // A part is not something of the document, so it leaves no mark.
     expect(
-      source.text,
+      source.pages.join('\n\n'),
       [
         for (var i = 1; i <= 4; i++) '# Chapter $i\n\n${'$i' * 3000}',
       ].join('\n\n'),
@@ -304,7 +306,7 @@ iv. Four
   });
 
   test('slides come in order, with bullets, tables and notes', () async {
-    final source = await readSource(
+    final source = await readDocument(
       slides(
         [
           shape([line('A body')], place: 'body') +
@@ -336,15 +338,18 @@ iv. Four
       '',
       '- Clay\n  - holds water\nSand | dry',
     ]);
-    expect(source.text, startsWith('## Slide 1\n\nSoil'));
-    expect(source.text, contains('## Slide 3\n\n- Clay'));
+    expect(source.unit, DocumentUnit.slide);
   });
 
   test('says what to do with a file it cannot read', () async {
     Future<void> refuses(XFile file, String reason) => expectLater(
-      readSource(file),
+      readDocument(file),
       throwsA(
-        isA<LibraryFailure>().having((f) => f.message, 'message', reason),
+        isA<LibraryFailure>().having(
+          (f) => f.message,
+          'message',
+          allOf(startsWith(file.name), contains(reason)),
+        ),
       ),
     );
     XFile raw(String name) => XFile.fromData(
@@ -352,18 +357,15 @@ iv. Four
       name: name,
       path: name,
     );
-    const damaged =
-        'Can’t open this file. It may be damaged or need a password. Try saving a new copy without a password.';
+    const damaged = 'couldn’t be opened. It may be damaged or need a password.';
     await refuses(raw('a.docx'), damaged);
     await refuses(raw('a.pptx'), damaged);
     await refuses(_file('a.docx', {'word/other.xml': '<a/>'}), damaged);
-    const empty =
-        'No text found in this file. The Library can’t read text in pictures.';
+    const empty = 'has no text to read.';
     await refuses(word('<w:p/>'), empty);
     await refuses(slides(['<p:pic/>']), empty);
-    const older =
-        'This file uses an older format. Save Word files as .docx and PowerPoint files as .pptx. Then choose the new file.';
-    expect(isSource(raw('a.DOC')), isTrue);
+    const older = 'uses an older format.';
+    expect(isDocument(raw('a.DOC')), isTrue);
     await refuses(raw('a.DOC'), older);
     await refuses(raw('a.ppt'), older);
   });

@@ -1,6 +1,6 @@
 // The tutor's tools: notes, recall, the learner's profile, and in lessons grades of what they
 // know and questions to answer on screen, in the home chat the next step it proposes. Both can
-// search the web and public sources.
+// search the web and public sources. Those for the learner's documents are in documentTools.ts.
 
 import { createTool, type ToolCtx } from "@convex-dev/agent";
 import type { ModelMessage } from "ai";
@@ -8,6 +8,7 @@ import { ConvexError } from "convex/values";
 import { z } from "zod";
 import { internal } from "./_generated/api.js";
 import type { Conversation } from "./conversations.ts";
+import type { documentTools } from "./documentTools.ts";
 import { grades } from "./ideas.ts";
 import { helpersFor, searchNotes } from "./recall.ts";
 import {
@@ -398,10 +399,17 @@ const activities = {
 	draw_diagram: "drawing",
 	propose_next: "proposing",
 	[searchTool]: "searching",
+	list_documents: "reading",
+	skim_document: "reading",
+	read_document: "reading",
+	search_documents: "reading",
+	look_at_pages: "reading",
+	index_document: "indexing",
 } as const satisfies Record<
 	| keyof typeof tutorTools
 	| keyof typeof homeTools
 	| typeof searchTool
+	| keyof typeof documentTools
 	| "network_desk"
 	| "draw_diagram",
 	string

@@ -1,9 +1,9 @@
+import 'conversation.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'added_text.dart';
 import 'home_palette.dart';
 import 'keys.dart';
 import 'lesson_canvas.dart';
@@ -28,19 +28,15 @@ typedef Exchange = ({
   int order,
   String request,
 
-  /// Where the picture shown with [request] can be loaded from.
-  String? picture,
-
-  /// The title of the Library text added to [request].
-  String? material,
+  /// What the learner sent along with [request].
+  Added added,
   String reply,
   StudyQuestion? question,
 });
 
 extension Answered on Exchange {
   /// Whether the learner said or showed something to get this reply.
-  bool get answered =>
-      request.isNotEmpty || picture != null || material != null;
+  bool get answered => request.isNotEmpty || added.isNotEmpty;
 }
 
 enum LessonPhase { ready, sending, connecting, writing, interrupted, blocked }
@@ -73,10 +69,8 @@ class LessonStage extends StatefulWidget {
     this.openNetwork,
     this.canvas,
     this.networkTurn,
-    this.picture,
-    this.material,
+    this.attached,
     this.addMaterial,
-    this.dropMaterial,
     this.drawing,
     this.spoken,
   });
@@ -120,18 +114,14 @@ class LessonStage extends StatefulWidget {
   final CanvasBuilder? canvas;
   final int? networkTurn;
 
-  /// The picture that goes with the draft. Without it none can be added.
-  final PictureDraft? picture;
-
-  /// The title of the Library text that goes with the draft.
-  final String? material;
+  /// What goes along with the draft. Without it nothing can be added.
+  final Attachments? attached;
 
   /// Opens the Library to pick one. Without it none can be added.
   final VoidCallback? addMaterial;
-  final VoidCallback? dropMaterial;
 
   /// Adds what the learner just drew, while they have not shown it yet.
-  final PictureSource? drawing;
+  final AttachmentSource? drawing;
 
   @override
   State<LessonStage> createState() => _LessonStageState();
@@ -177,9 +167,7 @@ class _LessonStageState extends State<LessonStage> {
   };
 
   bool get _unsent =>
-      widget.draft.text.trim().isNotEmpty ||
-      widget.picture?.held == true ||
-      widget.material != null;
+      widget.draft.text.trim().isNotEmpty || widget.attached?.held == true;
 
   @override
   void initState() {
@@ -406,8 +394,7 @@ class _LessonStageState extends State<LessonStage> {
             reply: widget.tutorFirst
                 ? 'Opening your lesson…'
                 : 'What would you like to learn?',
-            picture: null,
-            material: null,
+            added: const Added(),
             question: null,
           );
       const chalk = Study.board();
@@ -440,16 +427,12 @@ class _LessonStageState extends State<LessonStage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (turn.picture case final shown?) ...[
-                        LearnerPicture(
-                          shown,
+                      if (turn.added.isNotEmpty) ...[
+                        AddedFiles(
+                          turn.added,
                           width: phone ? 104 : 176,
                           height: phone ? 78 : 132,
                         ),
-                        const SizedBox(height: 8),
-                      ],
-                      if (turn.material case final title?) ...[
-                        AddedText(title),
                         const SizedBox(height: 8),
                       ],
                       if (turn.request.isNotEmpty) ...[
@@ -1097,13 +1080,8 @@ class _LessonStageState extends State<LessonStage> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       // A lesson can also stop after the answer was sent.
-      if (widget.picture case final picture?)
-        PictureTray(draft: picture, enabled: false),
-      if (widget.material case final title?)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: AddedText(title),
-        ),
+      if (widget.attached case final attached?)
+        AttachmentTray(draft: attached, enabled: false),
       if (widget.draft.text.trim().isNotEmpty) ...[
         TextField(
           readOnly: true,
@@ -1177,7 +1155,7 @@ class _LessonStageState extends State<LessonStage> {
   }
 
   Widget _answerLine(Study study, bool compact, bool first, String? unit) {
-    final picture = widget.picture;
+    final attached = widget.attached;
     final narrow = MediaQuery.sizeOf(context).width < 620;
     final short = MediaQuery.sizeOf(context).height < 560;
     // Trouble with the connection stays readable above the words.
@@ -1188,7 +1166,7 @@ class _LessonStageState extends State<LessonStage> {
     final crowded =
         AnswerKeys.crowd(context, voice) ||
         // A phone has no room for the words between this many keys.
-        ((picture != null || unit != null) &&
+        ((attached != null || unit != null) &&
             voice.available &&
             MediaQuery.sizeOf(context).width < 480);
     final talking = voice.dictating;
@@ -1198,21 +1176,17 @@ class _LessonStageState extends State<LessonStage> {
       key: _line,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (picture != null)
-          PictureTray(
-            draft: picture,
+        if (attached != null)
+          AttachmentTray(
+            draft: attached,
             enabled: attachable,
             size: compact ? 52 : 72,
           ),
-        _Waiting(
-          title: widget.material,
-          remove: attachable ? widget.dropMaterial : null,
-        ),
         ShiftEnter(
           draft: widget.draft,
           enabled: _writable,
           child: PastePicture(
-            draft: picture,
+            draft: attached,
             enabled: attachable,
             child: FollowDictation(
               voice: voice,
@@ -1289,14 +1263,14 @@ class _LessonStageState extends State<LessonStage> {
       ],
     );
     final keys = [
-      if (picture != null) ...[
+      if (attached != null) ...[
         if (widget.drawing case final drawing? when !narrow)
           ListenableBuilder(
-            listenable: picture,
-            builder: (context, _) => picture.held || picture.reading
+            listenable: attached,
+            builder: (context, _) => attached.held || attached.reading
                 ? const SizedBox.shrink()
                 : TextButton.icon(
-                    onPressed: attachable ? () => picture.take(drawing) : null,
+                    onPressed: attachable ? () => attached.take(drawing) : null,
                     style: TextButton.styleFrom(
                       foregroundColor: _voiceAccent(study),
                       minimumSize: const Size(48, 46),
@@ -1307,15 +1281,15 @@ class _LessonStageState extends State<LessonStage> {
                   ),
           ),
         if (!talking)
-          PictureButton(
-            draft: picture,
+          AttachButton(
+            draft: attached,
             color: _voiceAccent(study),
             enabled: _writable,
             marked: narrow && widget.drawing != null,
             others: [
               if (widget.addMaterial case final add?)
                 (
-                  label: 'Text from Library',
+                  label: 'From Library',
                   icon: Icons.menu_book_outlined,
                   go: () {
                     voice.settle();
@@ -1326,11 +1300,11 @@ class _LessonStageState extends State<LessonStage> {
           ),
       ],
       ListenableBuilder(
-        listenable: Listenable.merge([widget.draft, picture]),
+        listenable: Listenable.merge([widget.draft, attached]),
         builder: (context, _) {
           final canvas = widget.canvas != null;
           final ready =
-              widget.phase == LessonPhase.ready && picture?.reading != true;
+              widget.phase == LessonPhase.ready && attached?.reading != true;
           final tooltip = first ? 'Send message' : 'Send answer';
           final send = ready && _unsent ? _send : null;
           return AnswerKeys(
@@ -1465,29 +1439,6 @@ class _WorkingKey extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// The Library text that goes along with the answer, while there is one.
-class _Waiting extends StatelessWidget {
-  const _Waiting({required this.title, required this.remove});
-  final String? title;
-  final VoidCallback? remove;
-
-  @override
-  Widget build(BuildContext context) {
-    final slip = switch (title) {
-      null => null,
-      final title => Padding(
-        padding: const EdgeInsets.only(top: 4, bottom: 8),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          heightFactor: 1,
-          child: AddedText(title, waiting: true, remove: remove),
-        ),
-      ),
-    };
-    return _Unfold(child: slip);
-  }
 }
 
 /// Makes room above the answer line for something that comes or goes.

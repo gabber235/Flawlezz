@@ -192,7 +192,12 @@ void main() {
       expect(await lessons.start('openai'), 'thread');
       expect(await lessons.start('trial'), 'thread');
       await expectLater(
-        lessons.send('thread', 'hello', material: 'soil'),
+        lessons.send(
+          'thread',
+          'hello',
+          pictures: ['one', 'two'],
+          materials: ['soil', 'trees'],
+        ),
         throwsA(isA<http.ClientException>()),
       );
       expect(writes, [
@@ -206,7 +211,12 @@ void main() {
         ],
         [
           'lessons:send',
-          {'threadId': 'thread', 'text': 'hello', 'material': 'soil'},
+          {
+            'threadId': 'thread',
+            'text': 'hello',
+            'pictures': ['one', 'two'],
+            'materials': ['soil', 'trees'],
+          },
         ],
       ]);
     },

@@ -1,14 +1,13 @@
 // Lessons: start one, say something in it, read it back with the live reply, and list them.
 
 import { vStreamArgs } from "@convex-dev/agent";
-import type { ModelMessage } from "ai";
 import {
 	paginationOptsValidator,
 	paginationResultValidator,
 } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { components, internal } from "./_generated/api.js";
-import type { Doc, Id } from "./_generated/dataModel.js";
+import type { Doc } from "./_generated/dataModel.js";
 import {
 	internalMutation,
 	internalQuery,
@@ -20,10 +19,11 @@ import {
 import { signedIn } from "./auth.ts";
 import { checkPayer, payerFor } from "./conversations.ts";
 import { sayOnce } from "./pictures.ts";
-import { materialAdded, ownMaterial, textOf } from "./references.ts";
+import { said, say } from "./saying.ts";
 import { type Provider, provider } from "./schema.ts";
 import { notesIn, shownMessages } from "./shown.ts";
 import { answerAgain, endReply, stopReply, tutor } from "./tutor.ts";
+import { searchWords } from "./words.ts";
 
 const lessonOf = (ctx: QueryCtx, threadId: string) =>
 	ctx.db
@@ -128,55 +128,28 @@ export const start = mutation({
 });
 
 /**
- * How many Library texts a lesson holds, the one it was started on included. The whole text goes
- * to the model on every later turn.
- */
-const mostTexts = 3;
-
-/**
- * Saves what the learner said, with the `picture` they showed and the Library text (`material`)
- * they added, or only one of those, and schedules the tutor's reply in the same transaction.
+ * Saves what the learner said, with the pictures, Library texts and documents they added, or only
+ * some of those, and schedules the tutor's reply in the same transaction.
  */
 export const send = mutation({
-	args: {
-		threadId: v.string(),
-		text: v.string(),
-		picture: v.optional(v.id("pictures")),
-		recordings: v.optional(v.array(v.id("recordings"))),
-		material: v.optional(v.id("materials")),
-	},
+	args: { threadId: v.string(), ...said },
 	returns: v.string(),
 	handler: async (ctx, args) => {
 		const lesson = await ownLesson(ctx, args.threadId);
 		await checkPayer(ctx.db, lesson);
-		const { material } = args;
-		const added = [...(lesson.added ?? [])];
-		const save = (
-			message: ModelMessage,
-			answered = true,
-		): Promise<{ messageId: string }> =>
-			tutor.saveMessage(ctx, {
-				threadId: lesson.threadId,
-				userId: lesson.userId,
-				message,
-				skipEmbeddings: true,
-				...(answered ? { generate: internal.tutor.reply } : {}),
-			});
-		// The text goes in as a note of its own just before the message, without the tag of a
-		// learner's message: recall would search with, embed and judge all of it.
-		const say = async (message?: ModelMessage) => {
-			if (!material && message) return await save(message);
-			if (!material) throw new ConvexError("Say something first");
-			const { title, note } = await addedText(ctx, lesson, material, !!message);
-			const kept = await save({ role: "user", content: note }, !message);
-			const said = message ? await save(message) : kept;
-			added.push({ noteId: kept.messageId, messageId: said.messageId, title });
-			return said;
-		};
-		const alone = material && !args.picture && !args.text.trim();
-		const messageId = alone
-			? (await say()).messageId
-			: await sayOnce(ctx, lesson, args, say);
+		const { messageId, added } = await say(
+			ctx,
+			lesson,
+			args,
+			(message, answered) =>
+				tutor.saveMessage(ctx, {
+					threadId: lesson.threadId,
+					userId: lesson.userId,
+					message,
+					skipEmbeddings: true,
+					...(answered ? { generate: internal.tutor.reply } : {}),
+				}),
+		);
 		// The preview is the learner's first message: this one in a new lesson, an earlier one
 		// in a lesson from before previews were kept, so read it back from the thread.
 		const preview =
@@ -192,29 +165,6 @@ export const send = mutation({
 		return messageId;
 	},
 });
-
-/** The note that brings a text from the learner's Library into their lesson, and its title. */
-async function addedText(
-	ctx: QueryCtx,
-	lesson: Doc<"lessons">,
-	id: Id<"materials">,
-	asked: boolean,
-) {
-	const held = (lesson.added?.length ?? 0) + (lesson.launch ? 1 : 0);
-	if (held >= mostTexts) {
-		throw new ConvexError("This lesson already has three texts");
-	}
-	const material = await ownMaterial(ctx.db, lesson.userId, id);
-	if (!material) {
-		throw new ConvexError("This material is not in your Library");
-	}
-	const { title } = material;
-	const { text } = await textOf(ctx.db, id);
-	return {
-		title,
-		note: materialAdded({ title, text }, crypto.randomUUID(), asked),
-	};
-}
 
 /**
  * Marks the lesson as finished because the learner said so. It stays readable, and sending
@@ -462,12 +412,7 @@ export const search = query({
 	returns: v.array(lessonSummary),
 	handler: async (ctx, { text }) => {
 		const userId = await signedIn(ctx);
-		// Convex takes 16 words at most, and splits them at more than spaces.
-		const words = (
-			text.slice(0, NAME_CHARS).match(/[\p{L}\p{M}\p{N}]+/gu) ?? []
-		)
-			.slice(0, 16)
-			.join(" ");
+		const words = searchWords(text.slice(0, NAME_CHARS)).join(" ");
 		if (!words) return [];
 		const found = await ctx.db
 			.query("lessons")

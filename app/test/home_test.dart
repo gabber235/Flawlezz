@@ -22,8 +22,7 @@ const greeting = (
   step: 1,
   activity: null,
   question: null,
-  picture: null,
-  material: null,
+  added: Added(),
   streaming: false,
 );
 const plan = (
@@ -121,7 +120,8 @@ class Tutor extends LessonFixture {
   Future<void> sendHome(
     String threadId,
     String text, {
-    String? picture,
+    List<String> pictures = const [],
+    List<String> materials = const [],
     List<String> recordings = const [],
   }) async {
     sends.add(text);
@@ -136,8 +136,7 @@ class Tutor extends LessonFixture {
         step: 0,
         activity: null,
         question: null,
-        picture: null,
-        material: null,
+        added: const Added(),
         streaming: false,
       ),
       (
@@ -147,8 +146,7 @@ class Tutor extends LessonFixture {
         step: 1,
         activity: null,
         question: null,
-        picture: null,
-        material: null,
+        added: const Added(),
         streaming: false,
       ),
     ]);
@@ -238,7 +236,7 @@ void main() {
     expect(find.text('Keep this draft'), findsOneWidget);
     expect(tutor.watches, 1);
     expect(tutor.opens, hasLength(1));
-    expect(find.byTooltip('Add a picture or text'), findsOneWidget);
+    expect(find.byTooltip('Add files'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('Notebook')));
     await t.pumpThroughConnection();
     for (final section in ['History', 'Library', 'Memory']) {
@@ -964,8 +962,7 @@ void main() {
         step: 0,
         activity: null,
         question: null,
-        picture: null,
-        material: null,
+        added: const Added(),
         streaming: false,
       ),
       (
@@ -975,8 +972,7 @@ void main() {
         step: 1,
         activity: null,
         question: null,
-        picture: null,
-        material: null,
+        added: const Added(),
         streaming: false,
       ),
     ]);
@@ -1230,8 +1226,7 @@ void main() {
         step: 0,
         activity: null,
         question: null,
-        picture: null,
-        material: null,
+        added: const Added(),
         streaming: false,
       ),
     ];
@@ -1281,8 +1276,7 @@ void main() {
         step: 0,
         activity: null,
         question: null,
-        picture: null,
-        material: null,
+        added: const Added(),
         streaming: false,
       ),
       (
@@ -1292,8 +1286,7 @@ void main() {
         step: 1,
         activity: null,
         question: null,
-        picture: null,
-        material: null,
+        added: const Added(),
         streaming: false,
       ),
     ]);
@@ -1337,8 +1330,7 @@ void main() {
         step: 0,
         activity: null,
         question: null,
-        picture: null,
-        material: null,
+        added: const Added(),
         streaming: false,
       ),
       (
@@ -1348,8 +1340,7 @@ void main() {
         step: 1,
         activity: null,
         question: null,
-        picture: null,
-        material: null,
+        added: const Added(),
         streaming: false,
       ),
     ]);
@@ -1372,8 +1363,7 @@ void main() {
           step: 0,
           activity: null,
           question: null,
-          picture: null,
-          material: null,
+          added: const Added(),
           streaming: false,
         ),
       ])

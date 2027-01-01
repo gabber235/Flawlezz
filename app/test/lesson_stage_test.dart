@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:learner_ui/conversation.dart';
 import 'package:learner_ui/lesson.dart';
 import 'package:learner_ui/lesson_notebook.dart';
 import 'package:learner_ui/lesson_page.dart';
@@ -80,8 +81,7 @@ void main() {
 
   Exchange turn(int order, String reply, {String request = 'Why?'}) => (
     order: order,
-    picture: null,
-    material: null,
+    added: const Added(),
     request: request,
     question: null,
     reply: reply,
@@ -109,8 +109,7 @@ void main() {
       exchanges: const [
         (
           order: 0,
-          picture: null,
-          material: null,
+          added: Added(),
           request: '',
           reply: '',
           question: StudyQuestion(kind: 'number', prompt: 'When?', unit: 's'),

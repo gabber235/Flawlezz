@@ -65,8 +65,7 @@ void main() {
     step: 1,
     speaker: Speaker.tutor,
     text: text,
-    picture: null,
-    material: null,
+    added: const Added(),
     streaming: false,
     question: null,
     activity: null,
@@ -105,8 +104,7 @@ void main() {
         const [
           (
             order: 0,
-            picture: null,
-            material: null,
+            added: Added(),
             request: '',
             reply: 'Look at the ball.',
             question: null,
@@ -549,8 +547,7 @@ void main() {
   group('the reply to', () {
     Exchange turn(int order, String reply) => (
       order: order,
-      picture: null,
-      material: null,
+      added: const Added(),
       request: '',
       reply: reply,
       question: null,
@@ -816,49 +813,46 @@ void main() {
     expect(sent, isEmpty);
   }, variant: _mac);
 
-  testWidgets(
-    'a canvas that starts leaving turns the microphone off',
-    (t) async {
-      final canvas = GlobalKey<NetworkLessonState>();
-      var left = 0;
-      await show(
-        t,
-        LessonStage(
-          payment: 'Trial',
-          exchanges: const [
-            (
-              order: 0,
-              picture: null,
-              material: null,
-              request: '',
-              reply: 'Look.',
-              question: null,
-            ),
-          ],
-          phase: LessonPhase.ready,
-          draft: draft,
-          canvas: (_) =>
-              NetworkLesson(key: canvas, inLesson: true, leave: () => left++),
-          send: () {},
-          reconnect: () {},
-          leave: () => {},
-        ),
-      );
-      await t.tap(_microphone);
-      await t.pump();
-      final leaving = canvas.currentState!.finish();
-      expect(speech.methods, ['start', 'stop']);
-      await t.pump(const Duration(milliseconds: 100));
-      expect(left, 0);
-      // The last words are still on their way.
-      await speech.hear('it keeps moving');
-      await speech.emit('ended');
-      expect(draft.text, 'it keeps moving');
-      await leaving;
-      expect(left, 1);
-    },
-    variant: _mac,
-  );
+  testWidgets('a canvas that starts leaving turns the microphone off', (
+    t,
+  ) async {
+    final canvas = GlobalKey<NetworkLessonState>();
+    var left = 0;
+    await show(
+      t,
+      LessonStage(
+        payment: 'Trial',
+        exchanges: const [
+          (
+            order: 0,
+            added: Added(),
+            request: '',
+            reply: 'Look.',
+            question: null,
+          ),
+        ],
+        phase: LessonPhase.ready,
+        draft: draft,
+        canvas: (_) =>
+            NetworkLesson(key: canvas, inLesson: true, leave: () => left++),
+        send: () {},
+        reconnect: () {},
+        leave: () => {},
+      ),
+    );
+    await t.tap(_microphone);
+    await t.pump();
+    final leaving = canvas.currentState!.finish();
+    expect(speech.methods, ['start', 'stop']);
+    await t.pump(const Duration(milliseconds: 100));
+    expect(left, 0);
+    // The last words are still on their way.
+    await speech.hear('it keeps moving');
+    await speech.emit('ended');
+    expect(draft.text, 'it keeps moving');
+    await leaving;
+    expect(left, 1);
+  }, variant: _mac);
 
   testWidgets('reading stops when the tutor moves on', (t) async {
     await show(t, home());

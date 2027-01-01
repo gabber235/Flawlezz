@@ -17,6 +17,8 @@ import 'package:learner_ui/picture.dart';
 import 'package:learner_ui/question.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../test/file_drag.dart';
+import '../test/pdf_text_test.dart' show pdf;
 import 'local_convex.dart';
 
 const _reply =
@@ -107,7 +109,7 @@ void main() {
           auth: auth,
           now: () => now,
           pictures: [
-            (
+            AttachmentSource.picture(
               label: 'Choose a picture',
               icon: Icons.image_outlined,
               take: () => preparePicture(
@@ -342,20 +344,19 @@ void main() {
     // retry must find the same text and the same lesson, even over HTTP.
     Future<void> library() async {
       await menu('Notebook', 'Library');
-      await see('Add text');
+      await see('Paste text');
     }
 
     const title = 'Network notes';
     const source = 'Routers forget inactive senders after a timeout.';
     await library();
-    await tap('Add text');
+    await tap('Paste text');
     await until(
       'the title and the text',
       () => find.byType(TextField).evaluate().length == 2,
     );
     await t.enterText(find.byType(TextField).first, title);
     await t.enterText(find.byType(TextField).last, source);
-    await tap('Check text');
     await tap('Save to library');
     await see(AuthFailure.unavailable.message);
     await tap('Save to library');
@@ -363,13 +364,11 @@ void main() {
     await tap('Library');
     await tap('Home');
     await home(1);
-    // What was typed to the tutor goes along with the material.
     const wanted = 'Why do they forget them?';
-    await type(wanted);
-    await t.tap(find.byIcon(Icons.attach_file_rounded).hitTestable());
-    await tap('Text from Library');
+    await library();
     await tap(title);
     await see(source);
+    await type(wanted);
     await see(wanted);
     await tap('Start lesson');
     await see(AuthFailure.unavailable.message);
@@ -377,14 +376,14 @@ void main() {
     await lesson(1, asked: wanted);
     // A lesson takes another text along with an answer.
     await type('It stays until timeout');
-    await press('Add a picture or text');
-    await tap('Text from Library');
+    await press('Add files');
+    await tap('From Library');
     await tap(title);
     await see(source);
     await tap('Add to message');
     await press('Remove from message');
-    await press('Add a picture or text');
-    await tap('Text from Library');
+    await press('Add files');
+    await tap('From Library');
     await tap(title);
     await see(source);
     await tap('Add to message');
@@ -394,7 +393,7 @@ void main() {
       t
           .widget<LessonStage>(find.byType(LessonStage))
           .exchanges
-          .map((e) => e.material),
+          .map((e) => e.added.texts.firstOrNull),
       [null, title],
     );
     await t.runAsync(() async {
@@ -455,10 +454,10 @@ void main() {
     await library();
     await tap(title);
     await see(source);
-    await press('Delete text');
-    await see('Delete this text?');
-    await tap('Delete text');
-    await see('Add text');
+    await press('Delete document');
+    await see('Delete this document?');
+    await tap('Delete document');
+    await see('Paste text');
     await t.runAsync(() async {
       expect(await local.rows('materials'), isEmpty);
       expect(await local.rows('materialTexts'), isEmpty);
@@ -543,7 +542,7 @@ void main() {
     // A picture without a word: prepared, uploaded, sent and loaded again.
     final images = HttpClient();
     debugNetworkImageHttpClientProvider = () => images;
-    await press('Add a picture or text');
+    await press('Add files');
     await tap('Choose a picture');
     await until(
       'the picture ready to send',
@@ -554,13 +553,58 @@ void main() {
     final shown = t
         .widget<HomeStage>(find.byType(HomeStage))
         .turns
-        .singleWhere((turn) => turn.picture != null);
+        .singleWhere((turn) => turn.added.pictures.isNotEmpty);
     expect(shown.text, isEmpty);
     expect(find.byType(LearnerPicture), findsOneWidget);
     expect(find.byTooltip('Remove picture'), findsNothing);
-    final loaded = await t.runAsync(() => http.get(Uri.parse(shown.picture!)));
+    final loaded = await t.runAsync(
+      () => http.get(Uri.parse(shown.added.pictures.single)),
+    );
     final picture = img.decodeJpg(loaded!.bodyBytes)!;
     expect((picture.width, picture.height), (80, 60));
+
+    // A dropped PDF goes along whole. The server keeps its pages and the file,
+    // and can draw a page for the tutor to look at.
+    await t.drop([
+      scratch(
+        'Slopes.pdf',
+        pdf([
+          ['A steeper slope'],
+          [],
+        ]),
+      ),
+    ]);
+    await see('Slopes');
+    await tap('Send');
+    await until(
+      'the document in the chat',
+      () => t
+          .widget<HomeStage>(find.byType(HomeStage))
+          .turns
+          .any((turn) => turn.added.texts.contains('Slopes')),
+    );
+    await until(
+      'a reply to the document',
+      () => t.widget<HomeStage>(find.byType(HomeStage)).send != null,
+    );
+    await t.runAsync(() async {
+      final kept = (await local.rows('materials')).single as Map;
+      expect((kept['pages'], kept['blank']), (2, 1));
+      expect(kept['file'], isNotNull);
+      final pages = await local.rows('materialPages');
+      expect(
+        {for (final page in pages) page['number']: page['text']},
+        {1: 'A steeper slope', 2: ''},
+      );
+      final drawn =
+          await local.call('pageDrawing:draw', {
+                'materialId': kept['_id'],
+                'pages': [1, 9],
+              })
+              as List;
+      final sheet = await http.get(Uri.parse(drawn.single['url'] as String));
+      expect(img.decodeJpg(sheet.bodyBytes)!.height, 1568);
+    });
 
     // A reply can be stopped before its first word and halfway, while more
     // words are being written.
