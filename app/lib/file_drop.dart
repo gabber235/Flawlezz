@@ -18,7 +18,7 @@ class FileDrop extends StatefulWidget {
   /// Gets at least one file. Null while the page can take none.
   final ValueChanged<List<XFile>>? onDrop;
 
-  /// Whether the page takes a picture as well as a text.
+  /// Whether the page takes pictures as well as documents.
   final bool pictures;
 
   /// The colors of the page, unless they are those of the theme.
@@ -56,10 +56,10 @@ class _FileDropState extends State<FileDrop> {
       shown: over,
       pictures: widget.pictures,
       study: widget.study,
-      title: widget.pictures ? 'Drop a file here' : 'Drop a document here',
+      title: widget.pictures ? 'Drop files here' : 'Drop documents here',
       detail: widget.pictures
-          ? 'Pictures attach to your draft. Documents and presentations open in the Library.'
-          : 'Check and save the text from a document or presentation.',
+          ? 'Pictures, PDFs, Word documents, PowerPoint presentations, text and Markdown files go with your next message. Your tutor can read them all.'
+          : 'They’ll be saved to your Library.',
       child: widget.child,
     ),
   );

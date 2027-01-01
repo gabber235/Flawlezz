@@ -349,61 +349,6 @@ class _LedgePainter extends CustomPainter {
   bool shouldRepaint(_LedgePainter old) => old.dark != dark || old.glow != glow;
 }
 
-/// The three steps from a loose text to a book on the shelf.
-class AddingSteps extends StatelessWidget {
-  const AddingSteps({super.key, required this.step});
-
-  /// Counts from zero. Past the last step everything is lit.
-  final int step;
-  static const _names = ['Write', 'Check', 'Keep'];
-
-  @override
-  Widget build(BuildContext context) {
-    final s = Study.of(context);
-    final at = step.clamp(0, _names.length - 1);
-    return Semantics(
-      label: 'Step ${at + 1} of ${_names.length}: ${_names[at]}',
-      excludeSemantics: true,
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        runSpacing: 6,
-        children: [
-          for (final (i, name) in _names.indexed) ...[
-            if (i > 0)
-              Container(
-                width: 22,
-                height: 2,
-                margin: const EdgeInsets.symmetric(horizontal: 9),
-                decoration: BoxDecoration(
-                  color: i <= step ? s.lavender : s.rim,
-                  borderRadius: BorderRadius.circular(1),
-                ),
-              ),
-            Icon(
-              i < step
-                  ? Icons.check_circle_rounded
-                  : i == step
-                  ? Icons.auto_awesome_rounded
-                  : Icons.circle_outlined,
-              size: 17,
-              color: i <= step ? s.lavender : s.secondary,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              name,
-              style: TextStyle(
-                color: i == step ? s.ink : s.secondary,
-                fontSize: 15,
-                fontWeight: i == step ? FontWeight.w700 : FontWeight.w500,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
 /// Brings a page in with a short rise. Its content is there from the start.
 class PageArrival extends StatelessWidget {
   const PageArrival({super.key, required this.child});

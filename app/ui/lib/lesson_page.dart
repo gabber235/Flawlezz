@@ -1,3 +1,4 @@
+import 'conversation.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -9,7 +10,6 @@ import 'lesson.dart' show Answered, Exchange;
 import 'lesson_ink.dart';
 import 'lesson_key.dart';
 import 'observatory.dart';
-import 'added_text.dart';
 import 'picture.dart';
 import 'home_palette.dart';
 import 'study.dart';
@@ -131,8 +131,7 @@ class _LessonPageState extends State<LessonPage> {
             ? null
             : _Words(
                 turn.request,
-                picture: turn.picture,
-                material: turn.material,
+                added: turn.added,
                 size: widget.compact
                     ? 16
                     : roomy
@@ -205,7 +204,7 @@ class _LessonPageState extends State<LessonPage> {
             !widget.compact &&
             art == null &&
             panel == null &&
-            turn.picture == null &&
+            turn.added.pictures.isEmpty &&
             turn.request.length < 160;
         return Stack(
           children: [
@@ -341,9 +340,9 @@ class _LessonPageState extends State<LessonPage> {
 
 /// The learner's words, in their own hand.
 class _Words extends StatelessWidget {
-  const _Words(this.text, {required this.size, this.picture, this.material});
+  const _Words(this.text, {required this.size, required this.added});
   final String text;
-  final String? picture, material;
+  final Added added;
   final double size;
 
   @override
@@ -363,12 +362,8 @@ class _Words extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (picture case final shown?) LearnerPicture(shown),
-              if (material case final title?) ...[
-                if (picture != null) const SizedBox(height: 10),
-                AddedText(title),
-              ],
-              if ((picture ?? material) != null && text.isNotEmpty)
+              if (added.isNotEmpty) AddedFiles(added),
+              if (added.isNotEmpty && text.isNotEmpty)
                 const SizedBox(height: 10),
               if (text.isNotEmpty)
                 Text(

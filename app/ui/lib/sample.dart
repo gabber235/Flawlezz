@@ -1,3 +1,4 @@
+import 'conversation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'composition/network/book.dart';
@@ -76,8 +77,7 @@ class _SampleLessonState extends State<SampleLesson> {
     if (step == answers.length || split < 0) {
       return (
         order: order,
-        picture: null,
-        material: null,
+        added: const Added(),
         request: request,
         reply: text,
         question: null,
@@ -85,8 +85,7 @@ class _SampleLessonState extends State<SampleLesson> {
     }
     return (
       order: order,
-      picture: null,
-      material: null,
+      added: const Added(),
       request: request,
       reply: text.substring(0, split),
       question: StudyQuestion(

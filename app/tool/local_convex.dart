@@ -215,6 +215,10 @@ class LocalConvex {
     return output.trim().isEmpty ? [] : jsonDecode(output) as List;
   }
 
+  /// Runs a function of the backend, also one that no client can reach.
+  Future<Object?> call(String path, Map<String, Object?> args) async =>
+      jsonDecode(await _run(_cli, ['run', path, jsonEncode(args)]));
+
   Future<void> close() async {
     for (final child in _children.reversed) {
       child.kill();

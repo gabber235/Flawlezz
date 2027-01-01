@@ -31,20 +31,3 @@ export const pages = (bytes) =>
 		}
 		return pages;
 	});
-
-export const picture = (bytes, index, side) =>
-	open(bytes, async (pdf) => {
-		const page = await pdf.getPage(index + 1);
-		const { width, height } = page.getViewport({ scale: 1 });
-		const viewport = page.getViewport({
-			scale: side / Math.max(width, height),
-		});
-		const canvas = document.createElement("canvas");
-		canvas.width = Math.max(1, Math.round(viewport.width));
-		canvas.height = Math.max(1, Math.round(viewport.height));
-		await page.render({ canvas, viewport, background: "#fff" }).promise;
-		const jpeg = await new Promise((done) =>
-			canvas.toBlob(done, "image/jpeg", 0.82),
-		);
-		return new Uint8Array(await jpeg.arrayBuffer());
-	});

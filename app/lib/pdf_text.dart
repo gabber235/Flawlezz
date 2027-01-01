@@ -11,10 +11,6 @@ enum PdfFailure implements Exception { damaged, locked }
 /// only pictures is empty.
 Future<List<String>> pdfPages(Uint8List bytes) => reader.pdfPages(bytes);
 
-/// One page of a PDF as a JPEG on white paper, with its longest side at [side].
-Future<Uint8List> pdfPicture(Uint8List bytes, int page, {required int side}) =>
-    reader.pdfPicture(bytes, page, side: side);
-
 /// Undoes what a page layout does to text: words cut at a line end, sentences
 /// spread over lines, and the same header or footer on every page.
 List<String> tidyPages(List<String> pages) {

@@ -23,6 +23,37 @@ Future<List<String>> wordParts(Uint8List bytes) =>
 Future<List<String>> slideTexts(Uint8List bytes) =>
     Isolate.run(() => _read(bytes, _slides));
 
+/// Plain text in parts of a few thousand characters, cut between paragraphs
+/// where it can be.
+List<String> plainParts(String text) {
+  const most = 4000;
+  final parts = <String>[];
+  var part = '';
+  void end() {
+    if (part.trim().isNotEmpty) parts.add(part.trim());
+    part = '';
+  }
+
+  final paragraphs = text
+      .replaceAll(RegExp(r'\r\n?'), '\n')
+      .split(RegExp(r'\n[ \t]*\n'));
+  for (final paragraph in paragraphs) {
+    if (part.length + paragraph.length > most) end();
+    var rest = paragraph;
+    while (rest.length > most) {
+      final space = rest.lastIndexOf(RegExp(r'\s'), most);
+      // Without a space it is cut anywhere but within one character.
+      var at = space > 0 ? space : most;
+      if (space <= 0 && (rest.codeUnitAt(at) & 0xfc00) == 0xdc00) at--;
+      parts.add(rest.substring(0, at).trim());
+      rest = rest.substring(at);
+    }
+    part = part.isEmpty ? rest : '$part\n\n$rest';
+  }
+  end();
+  return parts;
+}
+
 T _read<T>(Uint8List bytes, T Function(_Package) read) {
   try {
     return read(_Package(bytes));

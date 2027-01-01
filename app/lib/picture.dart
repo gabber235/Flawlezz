@@ -14,27 +14,32 @@ import 'package:pasteboard/pasteboard.dart';
 const pictureSide = 1568;
 
 /// Where a picture can come from on this device.
-List<PictureSource> get pictureSources => [
+List<AttachmentSource> get pictureSources => [
   if (defaultTargetPlatform == TargetPlatform.iOS)
-    (
+    AttachmentSource.picture(
       label: 'Take a photo',
       icon: Icons.photo_camera_outlined,
-      take: () => _pick(ImageSource.camera),
+      take: () => _prepared(
+        () async => (await ImagePicker().pickImage(
+          source: ImageSource.camera,
+          // Reading where and when a photo was taken needs access to all
+          // photos.
+          requestFullMetadata: false,
+        ))?.readAsBytes(),
+      ),
     ),
-  (
-    label: 'Choose a picture',
+  const AttachmentSource(
+    label: 'Choose pictures',
     icon: Icons.image_outlined,
-    take: () => _pick(ImageSource.gallery),
+    take: _pick,
   ),
 ];
 
 /// The picture on the clipboard, such as a screenshot.
 Future<Uint8List?> pastedPicture() => _prepared(() => Pasteboard.image);
 
-/// The picture that was dropped. A drop can hold any kind of file.
-Future<Uint8List> droppedPicture(List<XFile> files) async {
-  if (files.length > 1) throw PictureFailure.several;
-  final file = files.single;
+/// A picture that was dropped. A drop can hold any kind of file.
+Future<Uint8List> droppedPicture(XFile file) async {
   try {
     if (await file.length() > 100 * 1024 * 1024) throw PictureFailure.unusable;
     return await preparePicture(await file.readAsBytes());
@@ -43,14 +48,18 @@ Future<Uint8List> droppedPicture(List<XFile> files) async {
   }
 }
 
-Future<Uint8List?> _pick(ImageSource source) => _prepared(() async {
-  final file = await ImagePicker().pickImage(
-    source: source,
-    // Reading where and when a photo was taken needs access to all photos.
-    requestFullMetadata: false,
-  );
-  return await file?.readAsBytes();
-});
+Future<List<Reading>> _pick() async {
+  try {
+    final files = await ImagePicker().pickMultiImage(
+      requestFullMetadata: false,
+    );
+    return [
+      for (final file in files) pictureOf(() => _prepared(file.readAsBytes)),
+    ];
+  } on PlatformException {
+    throw PictureFailure.unreadable;
+  }
+}
 
 Future<Uint8List?> _prepared(Future<Uint8List?> Function() read) async {
   try {

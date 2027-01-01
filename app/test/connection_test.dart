@@ -56,8 +56,8 @@ class LessonFixture extends Fake with SilentLessons implements Lessons {
   Future<void> send(
     String threadId,
     String text, {
-    String? picture,
-    String? material,
+    List<String> pictures = const [],
+    List<String> materials = const [],
     List<String> recordings = const [],
   }) async {
     calls.add('send $threadId $text');

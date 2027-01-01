@@ -1,153 +1,18 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'added_text.dart';
+import 'attachments.dart';
+import 'conversation.dart';
 import 'home_palette.dart';
 import 'study.dart';
 import 'study_menu.dart';
 
-/// Why a picture could not be shown to the tutor. Nothing was sent.
-enum PictureFailure implements Exception {
-  unreadable('Can’t open this picture. Try a JPEG or PNG.'),
-  blocked('Allow camera access in Settings to take a photo.'),
-  offline('Couldn’t send your picture. Check your connection and try again.'),
-  blank('Draw something first.'),
-  several('Drop one file at a time.'),
-  unusable(
-    'Can’t open this file. Try another picture or choose a PDF, Word (.docx), PowerPoint (.pptx), text (.txt) or Markdown (.md or .markdown) file.',
-  ),
-  tooMany('Too many unsent pictures. Try again later.'),
-  gone('Send your picture again.');
+export 'attachments.dart';
 
-  const PictureFailure(this.message);
-  final String message;
-}
-
-/// One place a picture can come from. [take] gives a JPEG that is ready to
-/// send, null when the learner changed their mind, or a [PictureFailure].
-typedef PictureSource = ({
-  String label,
-  IconData icon,
-  Future<Uint8List?> Function() take,
-});
-
-/// How the server knows an upload: the name to send it by, and the address the
-/// message will show it at.
-typedef Upload = ({String name, String url});
-
-/// A picture waiting to be sent. An [upload] belongs to the [text] it was last
-/// sent with, because the server saves one message for each.
-typedef HeldPicture = ({Uint8List bytes, Upload? upload, String text});
-
-/// The picture that goes with the next answer. It holds one at a time.
-class PictureDraft extends ChangeNotifier {
-  PictureDraft({required this.sources, this.pasted, HeldPicture? held})
-    : _held = held;
-
-  final List<PictureSource> sources;
-
-  /// The picture on the clipboard, or null when there is none.
-  final Future<Uint8List?> Function()? pasted;
-
-  HeldPicture? _held;
-  HeldPicture? get picture => _held;
-  Uint8List? get bytes => _held?.bytes;
-  bool get held => _held != null;
-
-  bool _reading = false;
-
-  /// A picture is being chosen or prepared.
-  bool get reading => _reading;
-
-  String? _error;
-  String? get error => _error;
-
-  /// Counts up when the draft moves on, so a late choice is left out.
-  int _round = 0;
-  bool _gone = false;
-
-  Future<void> take(PictureSource source) => takeFrom(source.take);
-
-  Future<void> takeFrom(Future<Uint8List?> Function() from) async {
-    if (_reading) return;
-    final round = _round;
-    _reading = true;
-    _error = null;
-    notifyListeners();
-    Uint8List? chosen;
-    String? error;
-    try {
-      chosen = await from();
-    } on PictureFailure catch (reason) {
-      error = reason.message;
-    }
-    if (_gone || round != _round) return;
-    _reading = false;
-    _error = error;
-    if (chosen != null) _held = (bytes: chosen, upload: null, text: '');
-    notifyListeners();
-  }
-
-  /// Holds a picture that is ready to send. One still being read is let go.
-  void put(Uint8List picture) {
-    _round++;
-    _reading = false;
-    _error = null;
-    _held = (bytes: picture, upload: null, text: '');
-    notifyListeners();
-  }
-
-  /// Hands the picture over to send it with [text], or gives null without one.
-  /// Trying the same message again uploads nothing.
-  Future<Upload?> upload(
-    String text,
-    Future<Upload> Function(Uint8List) send,
-  ) async {
-    final picture = _held;
-    if (picture == null) return null;
-    if (picture.upload case final upload? when picture.text == text) {
-      return upload;
-    }
-    final upload = await send(picture.bytes);
-    if (identical(picture.bytes, bytes)) {
-      _held = (bytes: picture.bytes, upload: upload, text: text);
-    }
-    return upload;
-  }
-
-  /// The server no longer has it. The next [upload] starts over.
-  void forget() {
-    if (bytes case final picture?) {
-      _held = (bytes: picture, upload: null, text: '');
-    }
-  }
-
-  /// Clears a picture that turns out to be sent, one of [shown], and returns
-  /// the words it went with.
-  String? settle(Iterable<String?> shown) {
-    final held = _held;
-    if (held?.upload == null || !shown.contains(held!.upload!.url)) return null;
-    clear();
-    return held.text;
-  }
-
-  void clear() {
-    _round++;
-    if (!held && !_reading && _error == null) return;
-    _held = _error = null;
-    _reading = false;
-    notifyListeners();
-  }
-
-  @override
-  void dispose() {
-    _gone = true;
-    super.dispose();
-  }
-}
-
-/// Offers the ways to add a picture, or goes straight to the only one.
-class PictureButton extends StatelessWidget {
-  const PictureButton({
+/// Offers the ways to add something, or goes straight to the only one.
+class AttachButton extends StatelessWidget {
+  const AttachButton({
     super.key,
     required this.draft,
     required this.color,
@@ -155,14 +20,14 @@ class PictureButton extends StatelessWidget {
     this.marked = false,
     this.others = const [],
   });
-  final PictureDraft draft;
+  final Attachments draft;
   final Color color;
   final bool enabled;
 
   /// A dot says that there is something new to add.
   final bool marked;
 
-  /// Other things to add, below the pictures.
+  /// Other things to add, below the sources.
   final List<MenuChoice> others;
 
   @override
@@ -171,7 +36,7 @@ class PictureButton extends StatelessWidget {
     builder: (context, _) {
       final on = enabled && !draft.reading;
       Widget button(VoidCallback go) => IconButton(
-        tooltip: others.isEmpty ? 'Add a picture' : 'Add a picture or text',
+        tooltip: 'Add files',
         constraints: const BoxConstraints(minWidth: 46, minHeight: 46),
         color: color,
         onPressed: on ? go : null,
@@ -179,18 +44,13 @@ class PictureButton extends StatelessWidget {
           isLabelVisible: marked && on,
           smallSize: 8,
           backgroundColor: color,
-          child: Icon(
-            others.isEmpty
-                ? Icons.add_photo_alternate_outlined
-                : Icons.attach_file_rounded,
-            size: 23,
-          ),
+          child: const Icon(Icons.attach_file_rounded, size: 23),
         ),
       );
       if (draft.sources case [final only] when others.isEmpty) {
         return button(() => draft.take(only));
       }
-      return PictureMenu(
+      return AttachMenu(
         draft: draft,
         others: others,
         builder: (context, open) => button(open),
@@ -208,7 +68,7 @@ class PastePicture extends StatelessWidget {
     required this.child,
     this.enabled = true,
   });
-  final PictureDraft? draft;
+  final Attachments? draft;
   final bool enabled;
   final Widget child;
 
@@ -224,27 +84,27 @@ class PastePicture extends StatelessWidget {
 
 class _Paste extends Action<PasteTextIntent> {
   _Paste(this.draft);
-  final PictureDraft draft;
+  final Attachments draft;
 
   @override
   void invoke(PasteTextIntent intent) {
     final words = callingAction;
     Clipboard.hasStrings().then(
-      (text) => text ? words?.invoke(intent) : draft.takeFrom(draft.pasted!),
+      (text) => text ? words?.invoke(intent) : draft.paste(),
       onError: (Object _) => words?.invoke(intent),
     );
   }
 }
 
-/// The ways to add a picture, with [others] below them.
-class PictureMenu extends StatelessWidget {
-  const PictureMenu({
+/// The ways to add something, with [others] below them.
+class AttachMenu extends StatelessWidget {
+  const AttachMenu({
     super.key,
     required this.draft,
     required this.builder,
     this.others = const [],
   });
-  final PictureDraft draft;
+  final Attachments draft;
   final Widget Function(BuildContext context, VoidCallback open) builder;
   final List<MenuChoice> others;
 
@@ -259,18 +119,18 @@ class PictureMenu extends StatelessWidget {
   );
 }
 
-/// The picture on its way into the answer, or why there is none.
-class PictureTray extends StatelessWidget {
-  const PictureTray({
+/// What is on its way into the message, and why something is not.
+class AttachmentTray extends StatelessWidget {
+  const AttachmentTray({
     super.key,
     required this.draft,
     this.enabled = true,
     this.padding = const EdgeInsets.only(bottom: 8),
     this.size = 72,
   });
-  final PictureDraft draft;
+  final Attachments draft;
 
-  /// Whether the picture can still be taken away.
+  /// Whether things can still be taken away.
   final bool enabled;
   final EdgeInsets padding;
   final double size;
@@ -280,44 +140,63 @@ class PictureTray extends StatelessWidget {
     listenable: draft,
     builder: (context, _) {
       final study = Study.of(context);
-      final status = switch (draft) {
-        PictureDraft(reading: true) => Semantics(
-          liveRegion: true,
-          label: 'Preparing your picture…',
-          child: SizedBox.square(
-            dimension: 20,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: study.lavender,
-            ),
-          ),
-        ),
-        // A new choice can fail while the earlier one is still there to send.
-        PictureDraft(:final error?) => Semantics(
-          liveRegion: true,
-          child: Text(
-            error,
-            style: TextStyle(color: study.ink, fontSize: 15, height: 1.35),
-          ),
-        ),
-        _ => null,
-      };
-      final shown = draft.held || status != null;
+      final error = draft.error;
+      final shown = draft.held || draft.reading || error != null;
       final content = !shown
           ? const SizedBox(width: double.infinity)
-          : Row(
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (draft.bytes case final bytes?)
-                  _tile(study, bytes)
-                else if (draft.reading)
-                  _Frame(
-                    size: size,
-                    child: Center(child: status),
+                if (draft.held || draft.reading)
+                  Flexible(
+                    // Ten files must not push the message off the screen.
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: size * 2 + 28),
+                      child: SingleChildScrollView(
+                        primary: false,
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.end,
+                          children: [
+                            for (final item in draft.items)
+                              switch (item) {
+                                AttachedPicture() => _tile(study, item),
+                                AttachedText() => AddedText(
+                                  item.title,
+                                  key: ObjectKey(item),
+                                  waiting: true,
+                                  busy: draft.sending == item,
+                                  remove: enabled
+                                      ? () => draft.remove(item)
+                                      : null,
+                                ),
+                              },
+                            if (draft.reading) _reading(study),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                if (status != null && (draft.held || !draft.reading)) ...[
-                  if (draft.held) const SizedBox(width: 12),
-                  Flexible(child: status),
-                ],
+                // One can fail while the others are still there to send.
+                if (error != null)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: draft.held || draft.reading ? 8 : 0,
+                    ),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        error,
+                        style: TextStyle(
+                          color: study.ink,
+                          fontSize: 15,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             );
       final still = MediaQuery.disableAnimationsOf(context);
@@ -340,8 +219,25 @@ class PictureTray extends StatelessWidget {
     },
   );
 
-  Widget _tile(Study study, Uint8List bytes) => SizedBox(
-    key: ObjectKey(bytes),
+  Widget _reading(Study study) => _Frame(
+    size: draft.held ? 46 : size,
+    child: Center(
+      child: Semantics(
+        liveRegion: true,
+        label: 'Reading your files…',
+        child: SizedBox.square(
+          dimension: 20,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: study.lavender,
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _tile(Study study, AttachedPicture picture) => SizedBox(
+    key: ObjectKey(picture),
     // The key to remove it hangs over the corner and must stay tappable.
     width: size + 14,
     height: size + 10,
@@ -351,7 +247,7 @@ class PictureTray extends StatelessWidget {
           start: 0,
           bottom: 0,
           child: PictureTile(
-            image: MemoryImage(bytes),
+            image: MemoryImage(picture.bytes),
             label: 'Your picture',
             width: size,
             height: size,
@@ -363,7 +259,7 @@ class PictureTray extends StatelessWidget {
             top: 0,
             child: IconButton(
               tooltip: 'Remove picture',
-              onPressed: draft.clear,
+              onPressed: () => draft.remove(picture),
               constraints: const BoxConstraints.tightFor(width: 48, height: 48),
               padding: EdgeInsets.zero,
               alignment: AlignmentDirectional.topEnd,
@@ -410,6 +306,34 @@ class LearnerPicture extends StatelessWidget {
     height: height,
     opens: opens,
   );
+}
+
+/// What the learner sent along with a message, above its words.
+class AddedFiles extends StatelessWidget {
+  const AddedFiles(
+    this.added, {
+    super.key,
+    this.width = 176,
+    this.height = 132,
+  });
+  final Added added;
+
+  /// How large one picture is. Several are smaller, to stay together.
+  final double width, height;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = added.pictures.length > 1 ? .62 : 1.0;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final url in added.pictures)
+          LearnerPicture(url, width: width * part, height: height * part),
+        for (final title in added.texts) AddedText(title),
+      ],
+    );
+  }
 }
 
 class PictureTile extends StatefulWidget {

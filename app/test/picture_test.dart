@@ -95,8 +95,10 @@ final photo = notes();
 
 class _Lessons extends Fake with SilentLessons implements Lessons {
   final sends = <(String, String?)>[];
+  final documents = <List<String>>[];
   final uploads = <Uint8List>[];
-  Object? uploadError, sendError;
+  final kept = <(SourceFile, String)>[];
+  Object? uploadError, sendError, keepError;
   Completer<void>? uploading;
   late StreamController<List<Turn>> feed;
 
@@ -106,6 +108,18 @@ class _Lessons extends Fake with SilentLessons implements Lessons {
     await uploading?.future;
     if (uploadError case final error?) throw error;
     return (name: 'picture${uploads.length}', url: '$url?${uploads.length}');
+  }
+
+  @override
+  Future<SavedSource> keep(SourceFile file, String key) async {
+    kept.add((file, key));
+    if (keepError case final error?) throw error;
+    return (
+      id: 'document${kept.length}',
+      title: file.title,
+      characters: 1,
+      addedAt: DateTime(2026),
+    );
   }
 
   @override
@@ -119,11 +133,12 @@ class _Lessons extends Fake with SilentLessons implements Lessons {
   Future<void> send(
     String threadId,
     String text, {
-    String? picture,
-    String? material,
+    List<String> pictures = const [],
+    List<String> materials = const [],
     List<String> recordings = const [],
   }) async {
-    sends.add((text, picture));
+    sends.add((text, pictures.isEmpty ? null : pictures.join(' ')));
+    documents.add(materials);
     if (sendError case final error?) throw error;
   }
 
@@ -131,9 +146,10 @@ class _Lessons extends Fake with SilentLessons implements Lessons {
   Future<void> sendHome(
     String threadId,
     String text, {
-    String? picture,
+    List<String> pictures = const [],
+    List<String> materials = const [],
     List<String> recordings = const [],
-  }) => send(threadId, text, picture: picture);
+  }) => send(threadId, text, pictures: pictures, materials: materials);
 
   @override
   Stream<List<Turn>> watch(String threadId) =>
@@ -150,13 +166,12 @@ class _Lessons extends Fake with SilentLessons implements Lessons {
   }
 }
 
-Turn learner(int order, String text, {String? picture}) => (
+Turn learner(int order, String text, {String? picture, Added? added}) => (
   order: order,
   step: 0,
   speaker: Speaker.learner,
   text: text,
-  picture: picture,
-  material: null,
+  added: added ?? Added(pictures: [?picture]),
   streaming: false,
   question: null,
   activity: null,
@@ -166,8 +181,7 @@ Turn tutor(int order, String text) => (
   step: 1,
   speaker: Speaker.tutor,
   text: text,
-  picture: null,
-  material: null,
+  added: const Added(),
   streaming: false,
   question: null,
   activity: null,
@@ -176,13 +190,10 @@ Exchange exchange(int order, String request, String reply, [String? picture]) =>
     (
       order: order,
       request: request,
-      picture: picture,
-      material: null,
+      added: Added(pictures: [?picture]),
       reply: reply,
       question: null,
     );
-
-HeldPicture held(Uint8List bytes) => (bytes: bytes, upload: null, text: '');
 
 const url = 'https://example.test/notes.jpg';
 
@@ -396,8 +407,12 @@ void main() {
   });
 
   late _Lessons lessons;
-  List<PictureSource> sources(Future<Uint8List?> Function() take) => [
-    (label: 'Choose a picture', icon: Icons.image_outlined, take: take),
+  List<AttachmentSource> sources(Future<Uint8List?> Function() take) => [
+    AttachmentSource.picture(
+      label: 'Choose a picture',
+      icon: Icons.image_outlined,
+      take: take,
+    ),
   ];
 
   Future<void> show(
@@ -482,7 +497,7 @@ void main() {
     }
 
     Future<void> add(WidgetTester t) async {
-      await t.tap(find.byTooltip('Add a picture'));
+      await t.tap(find.byTooltip('Add files'));
       await t.pump();
       await t.tap(find.text('Choose a picture'));
       await t.pump();
@@ -531,24 +546,20 @@ void main() {
       lessons = _Lessons();
       SavedSource text(String id) =>
           (id: id, title: id, characters: 1, addedAt: DateTime(2026));
-      late ValueChanged<SavedSource> pick;
+      late ValueChanged<List<SavedSource>> pick;
       await show(
         t,
         LessonSession(
           lessons: lessons,
           provider: 'trial',
-          opening: (text: 'Look', picture: photo, material: text('a')),
-          library:
-              ({
-                required add,
-                required back,
-                required onExpired,
-                required showPage,
-                dropped,
-              }) {
-                pick = add;
-                return const SizedBox();
-              },
+          opening: (
+            text: 'Look',
+            attached: [AttachedPicture(photo), AttachedText.saved(text('a'))],
+          ),
+          library: ({required add, required back, required onExpired}) {
+            pick = add;
+            return const SizedBox();
+          },
           onStarted: (_) async {},
           onLeave: ({required expired, required finished, rejectedDraft}) {},
         ),
@@ -565,13 +576,13 @@ void main() {
         await t.pump();
         expect(lessons.uploads, hasLength(next == 'a' ? 1 : 2));
         if (next == 'b') break;
-        await t.tap(find.byTooltip('Add a picture or text'));
+        await t.tap(find.byTooltip('Add files'));
         await t.pump();
         await t.pump(const Duration(milliseconds: 400));
-        await t.tap(find.text('Text from Library'));
+        await t.tap(find.text('From Library'));
         await t.pump();
         await t.pump(const Duration(milliseconds: 600));
-        pick(text('b'));
+        pick([text('b')]);
         await t.pump();
         await t.pump(const Duration(milliseconds: 600));
       }
@@ -741,9 +752,9 @@ void main() {
       ]);
       await t.pump();
       await t.pump();
-      expect(find.byType(PictureTray), findsOneWidget);
+      expect(find.byType(AttachmentTray), findsOneWidget);
       expect(
-        t.widget<PictureTray>(find.byType(PictureTray)).draft.held,
+        t.widget<AttachmentTray>(find.byType(AttachmentTray)).draft.held,
         isTrue,
       );
     });
@@ -847,22 +858,25 @@ void main() {
     ) async {
       await open(t);
       await t.dragOver();
-      expect(find.text('Drop a file here'), findsOneWidget);
+      expect(find.text('Drop files here'), findsOneWidget);
       await save(t, 'drop-lesson');
       await t.dragOut();
-      expect(find.text('Drop a file here'), findsNothing);
+      expect(find.text('Drop files here'), findsNothing);
       final page = scratch('my page 1.png', notes());
-      await t.drop([page, page]);
-      await t.pump();
-      expect(find.text(PictureFailure.several.message), findsOneWidget);
       await t.drop([
         scratch('essay.docx', [1, 2, 3]),
+        scratch('song.mp3', [1, 2, 3]),
       ]);
-      final refused = find.text(PictureFailure.unusable.message);
-      for (var i = 0; i < 20 && refused.evaluate().isEmpty; i++) {
+      final refused = find.textContaining('essay.docx couldn’t be opened');
+      for (var i = 0; i < 40; i++) {
         await load(t);
+        if (find.textContaining('Can’t open').evaluate().isNotEmpty) break;
       }
       expect(refused, findsOneWidget);
+      expect(
+        find.textContaining(PictureFailure.unusable.message),
+        findsOneWidget,
+      );
       await t.drop([page]);
       await prepared(t);
       expect(find.byTooltip('Remove picture'), findsOneWidget);
@@ -881,22 +895,90 @@ void main() {
       // The server took it, and its own copy is not back yet.
       expect(lessons.sends, hasLength(1));
       await t.dragOver();
-      expect(find.text('Drop a file here'), findsNothing);
+      expect(find.text('Drop files here'), findsNothing);
       await t.drop([scratch('page.png', notes())]);
       await load(t);
       expect(find.byTooltip('Remove picture'), findsNothing);
     });
 
-    test('a ready picture wins from one that is still being read', () async {
+    testWidgets('several pictures and whole documents go in one message', (
+      t,
+    ) async {
+      await open(t);
+      await t.enterText(find.byType(TextField), 'All of it');
+      await t.drop([
+        scratch('one.png', notes()),
+        scratch('soil notes.md', utf8.encode('Clay holds water.')),
+        scratch('two.png', notes()),
+        scratch('trees.txt', utf8.encode('Oak.')),
+      ]);
+      for (var i = 0; i < 100; i++) {
+        await load(t);
+        if (find.text('trees').evaluate().isNotEmpty) break;
+      }
+      expect(find.byTooltip('Remove picture'), findsNWidgets(2));
+      expect(find.text('soil notes'), findsOneWidget);
+      // Nothing leaves the device before it is sent.
+      expect(lessons.kept, isEmpty);
+      await save(t, 'several');
+      lessons.keepError = const LibraryFailure('Couldn’t send soil notes.md.');
+      await t.tap(send());
+      await t.pump();
+      await t.pump();
+      expect(find.text('Couldn’t send soil notes.md.'), findsOneWidget);
+      expect(lessons.sends, isEmpty);
+      lessons.keepError = null;
+      await t.tap(send());
+      await t.pump();
+      await t.pump();
+      // The picture that had arrived is not sent twice.
+      expect(lessons.sends, [('All of it', 'picture1 picture2')]);
+      expect(lessons.documents.single, ['document2', 'document3']);
+      // A document that is tried again is still the same one.
+      expect(lessons.kept[0].$2, lessons.kept[1].$2);
+      expect(lessons.kept[1].$1.pages, ['Clay holds water.']);
+      lessons.feed.add([
+        tutor(0, 'Draw the slope and show me.'),
+        learner(
+          1,
+          'All of it',
+          added: Added(
+            pictures: const ['$url?1', '$url?2'],
+            texts: const ['soil notes', 'trees'],
+          ),
+        ),
+        tutor(1, 'I read them.'),
+      ]);
+      await t.pump();
+      await t.pump();
+      expect(find.byTooltip('Remove picture'), findsNothing);
+      expect(find.byType(LearnerPicture), findsNWidgets(2));
+      expect(find.text('trees'), findsOneWidget);
+      await save(t, 'several-sent');
+    });
+
+    test('a message takes no more than it can hold', () async {
+      final draft = Attachments(sources: const []);
+      addTearDown(draft.dispose);
+      await draft.readAll([
+        for (var i = 0; i < 12; i++) () async => AttachedPicture(photo),
+      ]);
+      expect(draft.items, hasLength(Attachments.most));
+      expect(draft.error, PictureFailure.crowded.message);
+      draft.remove(draft.items.first);
+      expect(draft.error, isNull);
+    });
+
+    test('a file that is read too late is left out', () async {
       final slow = Completer<Uint8List?>();
-      final draft = PictureDraft(sources: const []);
-      final reading = draft.takeFrom(() => slow.future);
-      draft.put(photo);
-      slow.complete(Uint8List(3));
+      final draft = Attachments(sources: const []);
+      addTearDown(draft.dispose);
+      final reading = draft.readAll([pictureOf(() => slow.future)]);
+      draft.clear();
+      slow.complete(photo);
       await reading;
-      expect(draft.bytes, same(photo));
+      expect(draft.held, isFalse);
       expect(draft.reading, isFalse);
-      draft.dispose();
     });
 
     testWidgets('a dialog over the lesson keeps a file out', (t) async {
@@ -907,7 +989,7 @@ void main() {
       );
       await t.pumpAndSettle();
       await t.dragOver();
-      expect(find.text('Drop a file here'), findsNothing);
+      expect(find.text('Drop files here'), findsNothing);
       await t.drop([scratch('page.png', notes())]);
       await load(t);
       expect(find.byTooltip('Remove picture'), findsNothing);
@@ -936,7 +1018,7 @@ void main() {
 
     testWidgets('an empty canvas has nothing to show', (t) async {
       await open(t);
-      await t.tap(find.byTooltip('Add a picture'));
+      await t.tap(find.byTooltip('Add files'));
       await t.pump();
       await t.tap(find.text('Attach my drawing'));
       await t.pump();
@@ -959,7 +1041,7 @@ void main() {
       await t.pump();
       expect(marked(), isTrue);
       expect(find.text('Attach my drawing'), findsNothing);
-      await t.tap(find.byTooltip('Add a picture'));
+      await t.tap(find.byTooltip('Add files'));
       await t.pump();
       await save(t, 'phone-drawn');
       await t.tap(find.text('Attach my drawing'));
@@ -979,7 +1061,7 @@ void main() {
       await t.tap(find.text('Choose a connection'));
       await t.pump();
       await t.pump();
-      expect(carried?.picture, same(photo));
+      expect((carried!.attached.single as AttachedPicture).bytes, same(photo));
     });
   });
 
@@ -1031,30 +1113,38 @@ void main() {
       await t.pumpAndSettle();
     });
 
-    testWidgets('a dropped text opens the Library with it', (t) async {
-      FlutterSecureStorage.setMockInitialValues({
-        'flawlezz.session.https://example.test': 'session',
-      });
-      await open(t, account: auth((_) async => http.Response('', 503)));
+    testWidgets('a dropped document goes with the message', (t) async {
+      await open(t);
       await t.dragOver();
-      expect(find.text('Drop a file here'), findsOneWidget);
+      expect(find.text('Drop files here'), findsOneWidget);
       await save(t, 'drop-home');
       await t.drop([scratch('soil notes.md', utf8.encode('Clay.'))]);
+      for (var i = 0; i < 40; i++) {
+        await load(t);
+        if (find.text('soil notes').evaluate().isNotEmpty) break;
+      }
+      expect(find.byType(LibraryStage), findsNothing);
+      await t.tap(find.text('Send'));
       await t.pump();
-      final library = t.widget<LibraryStage>(find.byType(LibraryStage));
-      final file = await t.runAsync(library.dropped!);
-      expect((file!.name, file.text), ('soil notes.md', 'Clay.'));
-      await t.dragOver();
-      expect(find.text('Drop a document here'), findsOneWidget);
-      expect(find.text('Drop a file here'), findsNothing);
-      await save(t, 'drop-library');
+      await t.pump();
+      expect(lessons.sends, [('', null)]);
+      expect(lessons.documents.single, ['document1']);
+      lessons.feed.add([
+        tutor(0, 'What are you on?'),
+        learner(1, '', added: const Added(texts: ['soil notes'])),
+        tutor(1, 'Clay, then.'),
+      ]);
+      await t.pump();
+      await t.pump();
+      expect(find.byTooltip('Remove from message'), findsNothing);
+      expect(find.text('soil notes'), findsOneWidget);
     });
 
     testWidgets('the clip offers a picture and study material', (t) async {
       await open(t);
-      await t.tap(find.byTooltip('Add a picture or text'));
+      await t.tap(find.byTooltip('Add files'));
       await t.pump();
-      expect(find.text('Text from Library'), findsOneWidget);
+      expect(find.text('From Library'), findsOneWidget);
       await t.tap(find.text('Choose a picture'));
       await t.pump();
       await t.pump();
@@ -1079,17 +1169,23 @@ void main() {
     testWidgets('a picture sent before leaving is not offered again', (
       t,
     ) async {
+      final earlier = Attachments(
+        sources: const [],
+        held: [AttachedPicture(photo)],
+      );
+      addTearDown(earlier.dispose);
+      await earlier.upload(
+        'My notes',
+        picture: (_) async => (name: 'picture1', url: url),
+        document: (_, _) => fail('There is no document'),
+      );
       await open(
         t,
         said: (
           turns: [],
           draft: 'My notes',
           late: null,
-          picture: (
-            bytes: photo,
-            upload: (name: 'picture1', url: url),
-            text: 'My notes',
-          ),
+          attached: earlier.items,
         ),
       );
       expect(find.byTooltip('Remove picture'), findsOneWidget);
@@ -1112,7 +1208,12 @@ void main() {
     ) async {
       await open(
         t,
-        said: (turns: [], draft: 'My notes', picture: held(photo), late: null),
+        said: (
+          turns: [],
+          draft: 'My notes',
+          attached: [AttachedPicture(photo)],
+          late: null,
+        ),
       );
       t.view
         ..physicalSize = const Size(320, 568)
@@ -1128,7 +1229,12 @@ void main() {
     testWidgets('a failed upload keeps the reply ready to send', (t) async {
       await open(
         t,
-        said: (turns: [], draft: 'My notes', picture: held(photo), late: null),
+        said: (
+          turns: [],
+          draft: 'My notes',
+          attached: [AttachedPicture(photo)],
+          late: null,
+        ),
       );
       lessons.uploadError = PictureFailure.offline;
       await t.tap(find.text('Send'));
@@ -1153,16 +1259,16 @@ void main() {
       PaintingBinding.instance.imageCache.clear();
       debugNetworkImageHttpClientProvider = _Pictures.new;
       try {
-        final draft = PictureDraft(
+        final draft = Attachments(
           sources: [
-            (
+            AttachmentSource.picture(
               label: 'Take a photo',
               icon: Icons.photo_camera_outlined,
               take: () async => null,
             ),
             ...sources(() async => null),
           ],
-          held: held(photo),
+          held: [AttachedPicture(photo)],
         );
         addTearDown(draft.dispose);
         final text = TextEditingController(text: 'This is my sketch');
@@ -1193,7 +1299,7 @@ void main() {
           stop: () {},
           notice: dropped ? 'Reconnecting… You can keep writing.' : null,
           draft: text,
-          picture: draft,
+          attached: draft,
           send: () {},
           reconnect: () {},
           leave: () {},
@@ -1294,7 +1400,7 @@ void main() {
               tutor(1, 'You have the slope down. The units are missing.'),
             ],
             draft: text,
-            picture: draft,
+            attached: draft,
             proposal: null,
             notice: 'Reconnecting… You can keep writing.',
             retry: () {},
@@ -1309,7 +1415,7 @@ void main() {
         );
         await t.pump(const Duration(seconds: 1));
         await save(t, '$name-home');
-        await t.tap(find.byTooltip('Add a picture or text'));
+        await t.tap(find.byTooltip('Add files'));
         await t.pump();
         await save(t, '$name-menu');
       } finally {

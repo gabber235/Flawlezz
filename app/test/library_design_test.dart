@@ -5,10 +5,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:image/image.dart' as img;
 import 'package:learner_ui/lesson_key.dart';
 import 'package:learner_ui/library.dart';
-import 'package:learner_ui/library_art.dart';
 import 'package:learner_ui/library_books.dart';
 import 'package:learner_ui/study.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,57 +27,6 @@ final books = [
   book('c', 'How cells turn light into sugar', 12000),
   book('d', 'Latin verbs', 1800),
 ];
-
-/// Too long for one text, so it opens the page picker.
-final textbook = SourceFile.paged(
-  name: 'Forest ecology.pdf',
-  pages: [
-    for (var i = 1; i <= 60; i++)
-      i.isEven && i < 6
-          ? ''
-          : 'Chapter $i\n${'Roots share water through threads of fungus. ' * 60}',
-  ],
-);
-
-final lecture = SourceFile.paged(
-  name: 'Lecture 4, soil and water.pptx',
-  unit: DocumentUnit.slide,
-  pages: [
-    for (var i = 1; i <= 80; i++)
-      'How soil holds water, part $i\n\n'
-          '- Clay\n  - small particles, large surface\n'
-          '  - holds water at -10^3 kPa\n- Sand\n  - drains within a day\n\n'
-          'Speaker notes:\n\n${'Ask why plants wilt in wet clay. ' * 18}',
-  ],
-);
-
-/// A photographed page of notes, so there is no text to take from it.
-final scan = SourceFile.paged(
-  name: 'Lab notes.pdf',
-  pages: List.filled(12, ''),
-  picture: (_) async => _notes,
-);
-final _notes = () {
-  final page = img.Image(width: 620, height: 877);
-  img.fill(page, color: img.ColorRgb8(250, 247, 238));
-  final ink = img.ColorRgb8(60, 66, 110);
-  for (var y = 90; y < 420; y += 30) {
-    for (var x = 70; x < 440 + y * 7 % 120; x += 22) {
-      img.drawLine(
-        page,
-        x1: x,
-        y1: y + x * 3 % 7,
-        x2: x + 14,
-        y2: y - x * 5 % 8,
-        color: ink,
-        thickness: 3,
-      );
-    }
-  }
-  img.drawCircle(page, x: 310, y: 620, radius: 120, color: ink);
-  img.drawLine(page, x1: 120, y1: 760, x2: 500, y2: 500, color: ink);
-  return img.encodeJpg(page);
-}();
 
 void main() {
   final frame = GlobalKey();
@@ -111,7 +58,6 @@ void main() {
     String? error,
     SavedSource? open,
     SourceDraft? draft,
-    SourceFile? file,
     Size size = const Size(1280, 860),
     bool dark = true,
     bool still = false,
@@ -142,21 +88,15 @@ void main() {
             read: (_) async =>
                 '# Clay\n\nClay holds water because its grains are tiny.\n\n'
                 '## Sand\n\n${'Water runs through sand quickly. ' * 14}',
-            pick: () async => file,
+            pick: () async => const [],
+            keep: (file, _) async => book('new', file.title, 900),
             save: (draft, _) async => book('new', draft.title, 900),
             delete: (_) async {},
             study: (_, _, _) async {},
-            showPage: (_) {},
           ),
         ),
       ),
     );
-    await t.pumpAndSettle();
-    if (file == null) return;
-    await t.tap(find.text('Add text').first);
-    await t.pumpAndSettle();
-    await t.ensureVisible(find.text('Choose a file'));
-    await t.tap(find.text('Choose a file'));
     await t.pumpAndSettle();
   }
 
@@ -185,7 +125,6 @@ void main() {
           String? error,
           SavedSource? open,
           SourceDraft? draft,
-          SourceFile? file,
         }) async {
           await show(
             t,
@@ -193,7 +132,6 @@ void main() {
             error: error,
             open: open,
             draft: draft,
-            file: file,
             size: size,
             dark: dark,
           );
@@ -214,25 +152,9 @@ void main() {
         await t.pumpAndSettle();
         expect(t.takeException(), isNull);
         await shoot(t, 'asking $look'.replaceAll(' ', '-'));
-        await state('add', sources: books, draft: (title: '', text: 'Clay.'));
-        await state('pages', sources: books, file: textbook);
-        expect(find.text('Choose pages'), findsOneWidget);
-        await state('slides', sources: books, file: lecture);
-        expect(find.text('Choose slides'), findsOneWidget);
-        await state('scan', sources: books, file: scan);
-        expect(find.text('Choose one page'), findsOneWidget);
-        if (shots.isNotEmpty) {
-          await t.runAsync(
-            () => precacheImage(
-              t.widget<Image>(find.byType(Image)).image,
-              t.element(find.byType(Image)),
-            ),
-          );
-          await t.pumpAndSettle();
-          await shoot(t, 'scan $look'.replaceAll(' ', '-'));
-        }
+        await state('scan', sources: books, open: book('e', 'Lab notes', 0));
         await state(
-          'check',
+          'paste',
           sources: books,
           draft: (title: 'Soil', text: 'Clay holds water.'),
         );
@@ -270,15 +192,5 @@ void main() {
     // No timer wakes the constellation later either.
     await t.pump(const Duration(seconds: 20));
     expect(t.binding.hasScheduledFrame, isFalse);
-  });
-
-  testWidgets('adding says which step this is', (t) async {
-    final handle = t.ensureSemantics();
-    await show(t, sources: books, draft: (title: '', text: 'Clay.'));
-    expect(find.bySemanticsLabel('Step 1 of 3: Write'), findsOneWidget);
-    await show(t, sources: books, draft: (title: 'Soil', text: 'Clay.'));
-    expect(find.bySemanticsLabel('Step 2 of 3: Check'), findsOneWidget);
-    expect(find.byType(AddingSteps), findsOneWidget);
-    handle.dispose();
   });
 }

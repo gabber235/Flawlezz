@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:file_selector/file_selector.dart' show XFile;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +18,7 @@ import 'package:learner_ui/lesson_notebook.dart';
 import 'package:learner_ui/composition/audible_workbench.dart';
 import 'package:learner_ui/composition/bench/circuit.dart';
 import 'package:learner_ui/composition/network/surface.dart';
+import 'package:learner_ui/picture.dart';
 import 'package:learner_ui/question.dart';
 import 'package:learner_ui/sign_in.dart';
 import 'package:material_ui/material_ui.dart';
@@ -107,13 +107,13 @@ class _Lessons extends Fake with SilentLessons implements Lessons {
   Future<void> send(
     String threadId,
     String text, {
-    String? picture,
-    String? material,
+    List<String> pictures = const [],
+    List<String> materials = const [],
     List<String> recordings = const [],
   }) async {
     expect(threadId, 'thread');
     sends.add(text);
-    materials.add(material);
+    this.materials.addAll(materials.isEmpty ? [null] : materials);
     await sending?.future;
     if (rejection case final reason?) throw reason;
     if (loseResponse) throw AuthFailure.unavailable;
@@ -143,8 +143,7 @@ Turn request(int order, String text, {String? material}) => (
   text: text,
   activity: null,
   question: null,
-  picture: null,
-  material: material,
+  added: Added(texts: [?material]),
   streaming: false,
   speaker: Speaker.learner,
 );
@@ -154,8 +153,7 @@ Turn reply(int order, String text, {bool live = false, int step = 1}) => (
   text: text,
   activity: null,
   question: null,
-  picture: null,
-  material: null,
+  added: const Added(),
   streaming: live,
   speaker: Speaker.tutor,
 );
@@ -216,9 +214,7 @@ void main() {
             drafts: drafts,
             library: library,
             threadId: resume ? 'thread' : null,
-            opening: resume
-                ? opening
-                : (text: 'Shadows', picture: null, material: null),
+            opening: resume ? opening : (text: 'Shadows', attached: const []),
             keep: (id, unsent) => kept.add((id, unsent?.text)),
             onStarted: onStarted ?? (_) async {},
             onLeave: ({required expired, required finished, rejectedDraft}) {
@@ -246,21 +242,19 @@ void main() {
       addedAt: DateTime(2026, 12, 3),
     );
     Widget picker({
-      required ValueChanged<SavedSource> add,
+      required ValueChanged<List<SavedSource>> add,
       required VoidCallback back,
       required VoidCallback onExpired,
-      required ValueChanged<Uint8List> showPage,
-      List<XFile>? dropped,
     }) => Column(
       children: [
-        TextButton(onPressed: () => add(soil), child: const Text('pick')),
+        TextButton(onPressed: () => add([soil]), child: const Text('pick')),
         TextButton(onPressed: back, child: const Text('go back')),
       ],
     );
     final waiting = find.byTooltip('Remove from message');
     Future<void> choose(WidgetTester t) async {
-      await tap(t, find.byTooltip('Add a picture or text'));
-      await tap(t, find.text('Text from Library'));
+      await tap(t, find.byTooltip('Add files'));
+      await tap(t, find.text('From Library'));
     }
 
     Future<void> answered(WidgetTester t) async {
@@ -307,22 +301,16 @@ void main() {
         t,
         resume: true,
         wide: true,
-        library:
-            ({
-              required add,
-              required back,
-              required onExpired,
-              required showPage,
-              dropped,
-            }) => LibraryStage(
+        library: ({required add, required back, required onExpired}) =>
+            LibraryStage(
               sources: [soil],
               payment: 'My key',
-              attach: true,
               add: add,
               back: back,
               retry: () {},
               read: (_) async => 'Clay holds water.',
-              pick: () async => null,
+              pick: () async => const [],
+              keep: (_, _) async => soil,
               save: (_, _) async => soil,
               delete: (_) async {},
             ),
@@ -337,10 +325,10 @@ void main() {
       await t.sendKeyEvent(LogicalKeyboardKey.escape);
       await t.pumpAndSettle();
       expect(find.text('Add to message'), findsNothing);
-      expect(find.text('Choose a text'), findsOneWidget);
+      expect(find.text('Choose a document'), findsOneWidget);
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
-      expect(find.text('Choose a text'), findsNothing);
+      expect(find.text('Choose a document'), findsNothing);
       expect(left, isNull);
       expect(find.text('Why clay?'), findsOneWidget);
     });
@@ -376,25 +364,23 @@ void main() {
       lessons.rejection = MaterialFailure.removed;
       await tap(t, find.byTooltip('Send answer'));
       expect(waiting, findsNothing);
-      expect(find.textContaining('This text was deleted'), findsOneWidget);
+      expect(find.textContaining('no longer in your Library'), findsOneWidget);
       expect(find.text('Why clay?'), findsOneWidget);
       lessons.rejection = null;
       await tap(t, find.byTooltip('Send answer'));
       expect(lessons.materials, ['soil', null]);
     });
 
-    testWidgets('is not offered a fourth time', (t) async {
-      await open(t, resume: true, wide: true, library: picker);
-      lessons.controller.add([
-        for (var i = 0; i < 3; i++) ...[
-          request(i, 'Why?', material: 'Text $i'),
-          reply(i, 'Because.'),
-        ],
-      ]);
-      await t.pumpAndSettle();
+    testWidgets('that is one too many leaves the words to send', (t) async {
+      await answered(t);
+      await t.enterText(find.byType(TextField), 'Why clay?');
       await choose(t);
-      expect(find.text('pick'), findsNothing);
-      expect(find.textContaining('already has three texts'), findsOneWidget);
+      await tap(t, find.text('pick'));
+      lessons.rejection = MaterialFailure.lessonFull;
+      await tap(t, find.byTooltip('Send answer'));
+      expect(waiting, findsNothing);
+      expect(find.text(MaterialFailure.lessonFull.message), findsOneWidget);
+      expect(find.text('Why clay?'), findsOneWidget);
     });
 
     testWidgets('goes along to a new lesson when this one is blocked', (
@@ -407,7 +393,10 @@ void main() {
       await tap(t, find.byTooltip('Send answer'));
       expect(find.text('Soil and water'), findsOneWidget);
       await tap(t, find.text('Choose a connection'));
-      expect(carried?.material, soil);
+      expect(
+        (carried!.attached.single as AttachedText).title,
+        'Soil and water',
+      );
     });
   });
 
@@ -470,8 +459,7 @@ void main() {
         text: '',
         activity: null,
         question: diagram,
-        picture: null,
-        material: null,
+        added: const Added(),
         streaming: false,
         speaker: Speaker.tutor,
       ),
@@ -550,8 +538,7 @@ void main() {
           text: '',
           activity: null,
           question: exercise,
-          picture: null,
-          material: null,
+          added: const Added(),
           streaming: false,
           speaker: Speaker.tutor,
         ),
@@ -661,8 +648,7 @@ void main() {
             step: 1,
             text: '',
             activity: null,
-            picture: null,
-            material: null,
+            added: const Added(),
             streaming: false,
             speaker: Speaker.tutor,
             question: StudyQuestion.tryParse({
@@ -1365,7 +1351,7 @@ void main() {
     await open(
       t,
       resume: true,
-      opening: (text: 'Half an answer', picture: null, material: null),
+      opening: (text: 'Half an answer', attached: const []),
     );
     lessons.controller.add([request(0, 'First'), reply(0, 'Next?')]);
     await t.pumpAndSettle();
@@ -1493,7 +1479,7 @@ void main() {
       t,
       resume: true,
       drafts: drafts,
-      opening: (text: 'My answer', picture: null, material: null),
+      opening: (text: 'My answer', attached: const []),
     );
     lessons.controller.add([
       request(0, 'First'),

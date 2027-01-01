@@ -216,17 +216,17 @@ class _Row extends StatelessWidget {
 
   Widget _said(Study study, TextStyle base, Exchange turn) => Row(
     children: [
-      if (turn.picture case final shown?)
+      if (turn.added.pictures.firstOrNull case final shown?)
         Padding(
           padding: const EdgeInsetsDirectional.only(end: 10),
           child: LearnerPicture(shown, width: 56, height: 42, opens: false),
         ),
       Expanded(
         // Without words, what they added stands for the message.
-        child: turn.request.isEmpty && turn.material != null
+        child: turn.request.isEmpty && turn.added.texts.isNotEmpty
             ? Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: AddedText(turn.material!),
+                child: AddedText(turn.added.texts.first),
               )
             : _hand(study, base, turn.request),
       ),

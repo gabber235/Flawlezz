@@ -3,15 +3,25 @@ import 'package:material_ui/material_ui.dart';
 import 'home_palette.dart';
 import 'study.dart';
 
-/// A Library text that goes along with a message, by its title. With [remove]
-/// it still waits to be sent.
+/// A document or Library text that goes along with a message, by its title.
 class AddedText extends StatelessWidget {
-  const AddedText(this.title, {super.key, this.remove, this.waiting = false});
+  const AddedText(
+    this.title, {
+    super.key,
+    this.remove,
+    this.waiting = false,
+    this.busy = false,
+  });
   final String title;
 
   /// Null while it cannot be taken away.
   final VoidCallback? remove;
+
+  /// It still has to be sent.
   final bool waiting;
+
+  /// It is on its way to the server.
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +40,19 @@ class AddedText extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.menu_book_rounded, size: 18, color: study.lavender),
+          SizedBox.square(
+            dimension: 18,
+            child: busy
+                ? CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: study.lavender,
+                  )
+                : Icon(
+                    Icons.description_outlined,
+                    size: 18,
+                    color: study.lavender,
+                  ),
+          ),
           const SizedBox(width: 9),
           Flexible(
             child: Padding(
