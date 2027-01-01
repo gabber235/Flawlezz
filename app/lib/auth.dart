@@ -39,14 +39,23 @@ class Auth {
     required this.site,
     required this.deployment,
     this.storage = const FlutterSecureStorage(
-      mOptions: MacOsOptions(usesDataProtectionKeychain: false),
+      mOptions: MacOsOptions(
+        // macOS names it when it asks for the password after an update.
+        accountName: 'Flawlezz',
+        // The other Keychain needs a paid Apple account.
+        usesDataProtectionKeychain: false,
+      ),
     ),
   });
 
   final http.Client client;
   final Uri site, deployment;
   final FlutterSecureStorage storage;
-  String get _key => 'flawlezz.session.${site.origin}';
+  static const _signIn = 'flawlezz.session.';
+  String get _key => '$_signIn${site.origin}';
+
+  /// Whether what is kept under this key signs the learner in.
+  static bool isSignIn(String key) => key.startsWith(_signIn);
 
   String get _lessonKey => 'flawlezz.lesson.${site.origin}';
 

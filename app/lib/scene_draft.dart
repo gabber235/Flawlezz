@@ -12,7 +12,7 @@ import 'network_lesson.dart';
 /// Unsaved work and the revision it was based on.
 typedef SceneDraft = ({int revision, String scene});
 
-/// Keeps unsaved scenes of one account on this device, in the encrypted
+/// Keeps unsaved scenes of one account on this device, in the
 /// storage that also holds the session. They survive a restart and an expired
 /// session, and are only ever read back for the same deployment, account and
 /// lesson.
@@ -30,7 +30,7 @@ class SceneDrafts {
   /// Takes drawings along to other devices of the learner.
   final Lessons? _lessons;
 
-  /// Opaque ids only. The scene itself is in the encrypted value.
+  /// Opaque ids only. The scene itself is in the value.
   String _key(String threadId) =>
       'flawlezz.scene.${jsonEncode([_auth.site.origin, _auth.deployment.origin, _accountId, threadId])}';
 
