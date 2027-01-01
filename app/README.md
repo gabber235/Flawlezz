@@ -51,7 +51,7 @@ flutter run -d linux --dart-define=CONVEX_URL=http://127.0.0.1:3210 --dart-defin
 
 Replace `linux` with `macos`, `windows` or an iOS simulator ID. Loopback HTTP is for debug builds only. For a hosted deployment use the HTTPS `.convex.cloud` and `.convex.site` origins respectively. Never put secrets in build defines. See [backend setup](../backend/README.md) for email delivery or local `AUTH_LOG_CODES`.
 
-Linux needs libsecret development files visible to pkg-config and an unlocked Secret Service keyring. Apple builds use Keychain (the non-shared macOS keychain); Windows uses the secure storage plugin’s native store.
+Linux needs libsecret development files visible to pkg-config and an unlocked Secret Service keyring. An iPhone uses its Keychain. A Mac keeps the sign-in in the Keychain and everything else in a file in the learner’s own Library folder, so that macOS asks for the password only once after an update ([why](lib/mac_store.dart)); Windows uses the secure storage plugin’s native store.
 
 The app exchanges a six-digit code for Better Auth’s `set-auth-token`, stores this bearer per site in secure storage, and checks `auth:me` with a Convex JWT on sign-in and restart. Calls share one JWT in memory for up to four minutes. A rejected or refreshed connection asks for a new one. Sign-out revokes the session before clearing the device. If the server can’t be reached, retry sign-out when online.
 
@@ -119,18 +119,36 @@ Run `flutter test` here for injected HTTP and storage fixtures. In Widgetbook, o
 
 ## Desktop preview
 
-For stable Keychain access across macOS rebuilds, use the same Apple Development identity and bundle identifier each time. The Runner target for Debug, Profile and Release reads the optional, Git-ignored [Signing.local.xcconfig](macos/Runner/Configs/Signing.local.xcconfig) alongside [AppInfo.xcconfig](macos/Runner/Configs/AppInfo.xcconfig). On a Mac with a development certificate, put these settings in that local file using the team ID from Xcode.
+To keep access to the microphone across macOS rebuilds, use the same Apple Development identity and bundle identifier each time. The Runner target for Debug, Profile and Release reads the optional, Git-ignored [Signing.local.xcconfig](macos/Runner/Configs/Signing.local.xcconfig) alongside [AppInfo.xcconfig](macos/Runner/Configs/AppInfo.xcconfig). On a Mac with a development certificate, put these settings in that local file using the team ID from Xcode.
 
 ```xcconfig
 DEVELOPMENT_TEAM = YOUR_TEAM_ID
 CODE_SIGN_IDENTITY = Apple Development
 ```
 
-Keep the Xcode signature when copying the app. An item created under the old ad hoc signature may prompt once when the new identity first accesses it. Machines without the local file retain the ad hoc default.
+Keep the Xcode signature when copying the app. Machines without the local file retain the ad hoc default.
 
-From the repository root run `app/tool/preview.sh` inside the development shell, or `devenv shell -- app/tool/preview.sh` from outside it on Linux. It builds for the current desktop OS using the two public EU development origins. It does not deploy the backend or publish a release. The manual [preview workflow](../.github/workflows/preview.yml) builds Linux, macOS and Windows artifacts for 14 days.
+From the repository root run `app/tool/preview.sh` inside the development shell, or `devenv shell -- app/tool/preview.sh` from outside it on Linux. It builds for the current desktop OS using the two public EU development origins. It does not deploy the backend or publish a release. The manual [preview workflow](../.github/workflows/preview.yml) builds these on Linux, macOS and Windows, with the installers below, and keeps them for 14 days.
 
-The archive, build details and SHA-256 checksums go in `app/build/preview/`. Check the details for the commit, tree status and platform requirements. A Linux archive marked `-nix` uses the build machine’s Nix store. Extract it and run `learner` inside the extracted folder. The universal macOS preview requires macOS 14 or later, the oldest version FluidAudio supports. The macOS and Windows archives are for testing and have no distribution signature. The version and build number come from [pubspec.yaml](pubspec.yaml).
+The archive, build details and SHA-256 checksums go in `app/build/preview/`. Check the details for the commit, tree status and platform requirements. A Linux archive marked `-nix` uses the build machine’s Nix store. Extract it and run `learner` inside the extracted folder. The universal macOS preview requires macOS 14 or later, the oldest version FluidAudio supports. The macOS and Windows archives have no distribution signature. The version and build number come from [pubspec.yaml](pubspec.yaml).
+
+## Releases and updates
+
+An app that no package manager looks after updates itself, with [Velopack](https://velopack.io) on all three desktops. It looks at the latest releases on GitHub when it opens and every six hours, downloads a newer one and offers to restart at Home ([lib/updates_local.dart](lib/updates_local.dart)). Otherwise the newer one opens next time.
+
+Only the installers can do this. [tool/installer.sh](tool/installer.sh) adds Velopack’s library and the address of the releases to the app that `tool/preview.sh` built. Without that library there is nothing to update with. So the `.zip` and `.tar.gz` archives never update themselves, and a package manager should use those.
+
+To release:
+
+1. Raise the version in [pubspec.yaml](pubspec.yaml), on `main`.
+2. Run the [release workflow](../.github/workflows/release.yml). It builds and packs on all three systems, [checks that an installed app updates itself](tool/update_test.sh) and drafts a release.
+3. Write the notes and publish the draft. From then on every app that updates itself finds it, so this step is the one that reaches people.
+
+Keep the files of the release as they are: the app needs `releases.<system>.json` and the `.nupkg` files.
+
+**Signing.** The Mac app is signed with a certificate of our own, in the GitHub secrets `MAC_SIGNING_CERTIFICATE` and `MAC_SIGNING_PASSWORD`. Apple does not know it, so macOS still blocks the first opening. It makes every update the same app to macOS, which keeps its access to the microphone. With another certificate people are asked for the microphone once more. Windows releases are not signed.
+
+An update is checked against the checksum in the release, not against a signature. Whoever can publish a release here can update everyone’s app.
 
 ## Run in a browser
 
@@ -164,7 +182,7 @@ The model is not in the app bundle. When speech is first prepared, the app downl
 To skip the download on a development Mac, copy the model folder to this path. The app verifies it in the same way.
 
 ```text
-~/Library/Containers/com.flawlezz.learner/Data/Library/Application Support/Flawlezz/voice/fluid-speech-pro-coreml
+~/Library/Application Support/Flawlezz/voice/fluid-speech-pro-coreml
 ```
 
 **Credits.** Fluid Speech Pro by FluidVoice. Built on NVIDIA Parakeet TDT 0.6B v3 and Moondream Parakeet Ultra. The [model](https://huggingface.co/FluidVoice-Labs/fluid-speech-pro-coreml) is used unchanged under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). FluidAudio uses the Apache License 2.0. **About Flawlezz** shows these credits on a Mac, from [Credits.rtf](macos/Runner/Credits.rtf), and **Connections → Licenses** shows them everywhere, from [credits.dart](lib/credits.dart).
