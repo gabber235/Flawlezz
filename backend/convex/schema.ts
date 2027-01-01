@@ -10,8 +10,32 @@ export const provider = v.union(
 );
 export type Provider = typeof provider.type;
 
+/** What a document is counted in. Word has no pages of its own, so it comes in parts. */
+export const unit = v.union(
+	v.literal("page"),
+	v.literal("slide"),
+	v.literal("part"),
+);
+
 // Missing on all existing, one-time invites and trials.
 export const renewal = v.optional(v.literal("weekly"));
+
+/**
+ * The Library texts and documents the learner added to messages. `noteId` is the app's note about
+ * one, which they never see (convex/references.ts), and `messageId` the message they added it to:
+ * a note itself when they said nothing with it. `document` is set when the note holds only the
+ * beginning, and the tutor reads the rest itself.
+ */
+const added = v.optional(
+	v.array(
+		v.object({
+			noteId: v.string(),
+			messageId: v.string(),
+			title: v.string(),
+			document: v.optional(v.id("materials")),
+		}),
+	),
+);
 
 // People, sessions and sign in methods live in the Better Auth component's own tables. Our
 // tables refer to a person by the Better Auth user id, which is the subject of their Convex
@@ -43,18 +67,7 @@ export default defineSchema({
 		launch: v.optional(
 			v.object({ key: v.string(), materialId: v.id("materials") }),
 		),
-		// The Library texts the learner added to messages. `noteId` is the app's note holding the
-		// text, which they never see (convex/references.ts), and `messageId` the message they added
-		// it to: the note itself when they said nothing with it.
-		added: v.optional(
-			v.array(
-				v.object({
-					noteId: v.string(),
-					messageId: v.string(),
-					title: v.string(),
-				}),
-			),
-		),
+		added,
 		// When the learner last said something, set by lessons.send, or when they pressed Start on
 		// a home proposal or Study this on a material. A lesson nobody spoke in has none, as does
 		// one from before this field: lessons.list reads its thread instead.
@@ -96,24 +109,63 @@ export default defineSchema({
 		book: v.string(),
 	}).index("by_lesson", ["lessonId"]),
 
-	// A text the learner saved in their Library to study (convex/materials.ts). `chars` is its
-	// length in code points; neither it nor the text changes after it is saved. The app names the
-	// save with `saveKey`, so a retry finds the same material instead of adding it twice.
+	// What the learner keeps in their Library to study (convex/materials.ts): a text they pasted,
+	// or a whole document. `chars` is its length in code points; neither it nor the text changes
+	// after it is saved. The app names the save with `saveKey`, so a retry finds the same material
+	// instead of adding it twice.
 	materials: defineTable({
 		userId: v.string(),
 		saveKey: v.string(),
 		title: v.string(),
 		chars: v.number(),
+		// Only a document has the rest. `blank` counts its pages without text, such as scans, and
+		// `file` is the original PDF, which its pages are drawn from.
+		unit: v.optional(unit),
+		pages: v.optional(v.number()),
+		blank: v.optional(v.number()),
+		file: v.optional(v.id("_storage")),
 	})
 		.index("by_user", ["userId"])
 		.index("by_user_save", ["userId", "saveKey"]),
 
-	// Each material's text, one row per material, apart from it so that listing a Library and
+	// The text of each material that is no document, apart from it so that listing a Library and
 	// adding up its size read no texts.
 	materialTexts: defineTable({
 		materialId: v.id("materials"),
 		text: v.string(),
 	}).index("by_material", ["materialId"]),
+
+	// The pages of each document, numbered from 1 as the learner counts them. `picture` is the
+	// page as it looks, drawn when the tutor first looks at it (convex/pageDrawing.ts).
+	materialPages: defineTable({
+		materialId: v.id("materials"),
+		userId: v.string(),
+		number: v.number(),
+		text: v.string(),
+		picture: v.optional(v.id("_storage")),
+	})
+		.index("by_material", ["materialId", "number"])
+		.searchIndex("by_text", {
+			searchField: "text",
+			filterFields: ["userId", "materialId"],
+		}),
+
+	// What a document is about, a few pages at a time, for one the tutor chose to index
+	// (convex/documentIndex.ts). `claimedAt` is when a reader last took the section on.
+	materialSections: defineTable({
+		materialId: v.id("materials"),
+		first: v.number(),
+		last: v.number(),
+		tries: v.number(),
+		claimedAt: v.optional(v.number()),
+		found: v.optional(
+			v.object({
+				title: v.string(),
+				summary: v.string(),
+				ideas: v.array(v.string()),
+			}),
+		),
+	}).index("by_material", ["materialId", "first"]),
 
 	// A picture the learner showed the tutor (convex/pictures.ts). `threadId` is the conversation
 	// it was sent in; without one it was uploaded and not sent yet.
@@ -151,6 +203,7 @@ export default defineSchema({
 		provider,
 		trial: v.optional(v.boolean()),
 		openingMessageId: v.string(),
+		added,
 		// What the tutor last proposed with propose_next; proposing again replaces it, under a
 		// new `id`, so a Start the learner pressed on an older one is told it changed.
 		proposal: v.optional(
@@ -214,6 +267,7 @@ export default defineSchema({
 			v.literal("embed"),
 			v.literal("search"),
 			v.literal("speech"),
+			v.literal("index"),
 		),
 		provider: v.string(),
 		model: v.string(),

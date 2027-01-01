@@ -24,7 +24,7 @@ export const spelledOut = (q: Question) =>
 				: q.prompt;
 
 /**
- * What the learner may see of a turn: its words, the picture they showed, the question it put on screen once the turn is
+ * What the learner may see of a turn: its words, the pictures they showed, the question it put on screen once the turn is
  * saved, and which kinds of tools it used. Tool inputs, results and ids, the model's reasoning
  * and provider data stay on the server: they hold the tutor's private notes.
  */
@@ -34,9 +34,12 @@ export function shownTurn(m: UIMessage) {
 			? [{ type: "text" as const, text: p.text }]
 			: [],
 	);
-	const picture = m.parts.find(
-		(p) => p.type === "file" && p.mediaType.startsWith("image/"),
-	);
+	const pictures =
+		m.role === "user"
+			? m.parts.flatMap((p) =>
+					p.type === "file" && p.mediaType.startsWith("image/") ? [p.url] : [],
+				)
+			: [];
 	const tools = m.parts.filter(isToolUIPart);
 	const activity = new Set(
 		tools.flatMap((p) => activityOf(getToolName(p)) ?? []),
@@ -64,9 +67,8 @@ export function shownTurn(m: UIMessage) {
 		parts: question
 			? [...said, { type: "text" as const, text: spelledOut(question) }]
 			: said,
-		...(m.role === "user" && picture?.type === "file"
-			? { picture: picture.url }
-			: {}),
+		// Apps before 0.6 know of one picture and one text.
+		...(pictures.length ? { pictures, picture: pictures[0] } : {}),
 		...(question ? { question } : {}),
 		...(activity.size ? { activity: [...activity] } : {}),
 	};
@@ -137,7 +139,7 @@ export const notesIn = (conversation: {
 /**
  * A page of a conversation plus, through streamArgs, the reply still being written, both cut to
  * what the learner may see. The app's notes are left out: the learner never said them. A message
- * they added a Library text to carries its title as `material`.
+ * they added Library texts or documents to carries their titles as `materials`.
  */
 export async function shownMessages(
 	ctx: QueryCtx,
@@ -163,15 +165,18 @@ export async function shownMessages(
 	return {
 		...page,
 		page: page.page.flatMap((m) => {
-			const material = conversation.added?.find((a) => a.messageId === m.id);
-			if (!material) return notes.has(m.id) ? [] : [shownTurn(m)];
+			const materials = (conversation.added ?? [])
+				.filter((a) => a.messageId === m.id)
+				.map((a) => a.title);
+			if (!materials.length) return notes.has(m.id) ? [] : [shownTurn(m)];
 			const turn = shownTurn(m);
 			return [
 				{
 					...turn,
 					// Added without a word, the message is the note itself.
 					...(notes.has(m.id) ? { text: "", parts: [] } : {}),
-					material: material.title,
+					materials,
+					material: materials[0],
 				},
 			];
 		}),

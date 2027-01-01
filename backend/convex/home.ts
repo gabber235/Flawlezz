@@ -17,8 +17,9 @@ import {
 import { signedIn } from "./auth.ts";
 import { checkPayer, payerFor } from "./conversations.ts";
 import { createLesson } from "./lessons.ts";
-import { sayOnce } from "./pictures.ts";
 import { profileSection } from "./profile.ts";
+import { described, documentsIn } from "./references.ts";
+import { said, say } from "./saying.ts";
 import { provider } from "./schema.ts";
 import { notesIn, shownMessages, shownTurn, spelledOut } from "./shown.ts";
 import { answerAgain, stopReply, tutor } from "./tutor.ts";
@@ -40,7 +41,14 @@ async function ownVisit(ctx: QueryCtx, threadId: string) {
 }
 
 // How much of the learner's context goes in a visit's opening note.
-const most = { notes: 40, due: 8, lessons: 3, lines: 6, chars: 300 };
+const most = {
+	notes: 40,
+	due: 8,
+	lessons: 3,
+	materials: 10,
+	lines: 6,
+	chars: 300,
+};
 
 const day = 24 * 60 * 60 * 1000;
 
@@ -123,6 +131,11 @@ export async function openingNote(
 		.withIndex("by_user", (q) => q.eq("userId", userId))
 		.order("desc")
 		.take(most.lessons);
+	const materials = await db
+		.query("materials")
+		.withIndex("by_user", (q) => q.eq("userId", userId))
+		.order("desc")
+		.take(most.materials);
 	const lastVisit = await db
 		.query("homeVisits")
 		.withIndex("by_user", (q) => q.eq("userId", userId))
@@ -150,6 +163,14 @@ export async function openingNote(
 			[
 				"Ideas due for review:",
 				...due.map((i) => `- ${i.name} (due ${ago(now - i.due)} ago)`),
+			].join("\n"),
+		);
+	}
+	if (materials.length) {
+		sections.push(
+			[
+				"In their Library, newest first:",
+				...materials.map((m) => `- ${described(m)}`),
 			].join("\n"),
 		);
 	}
@@ -248,27 +269,27 @@ export const open = mutation({
 	},
 });
 
-/** Saves what the learner said in the home chat and schedules the tutor's reply. */
+/** Saves what the learner said in the home chat, as lessons.send does, and schedules the reply. */
 export const send = mutation({
-	args: {
-		threadId: v.string(),
-		text: v.string(),
-		picture: v.optional(v.id("pictures")),
-		recordings: v.optional(v.array(v.id("recordings"))),
-	},
+	args: { threadId: v.string(), ...said },
 	returns: v.string(),
 	handler: async (ctx, args) => {
 		const visit = await ownVisit(ctx, args.threadId);
 		await checkPayer(ctx.db, visit);
-		const messageId = await sayOnce(ctx, visit, args, (message) =>
-			tutor.saveMessage(ctx, {
-				threadId: visit.threadId,
-				userId: visit.userId,
-				message,
-				skipEmbeddings: true,
-				generate: internal.tutor.reply,
-			}),
+		const { messageId, added } = await say(
+			ctx,
+			visit,
+			args,
+			(message, answered) =>
+				tutor.saveMessage(ctx, {
+					threadId: visit.threadId,
+					userId: visit.userId,
+					message,
+					skipEmbeddings: true,
+					...(answered ? { generate: internal.tutor.reply } : {}),
+				}),
 		);
+		if (added.length) await ctx.db.patch(visit._id, { added });
 		return messageId;
 	},
 });
@@ -371,10 +392,13 @@ export const propose = internalMutation({
 
 /**
  * The app's note a lesson started from the home screen opens on: the step the learner agreed
- * to, as the tutor proposed it. It holds only that step, not the home chat, and it speaks for
- * the app, never as the learner.
+ * to, as the tutor proposed it, and which documents they brought. It holds no more of the home
+ * chat, and it speaks for the app, never as the learner.
  */
-export function lessonOpening(step: Pick): string {
+export function lessonOpening(
+	step: Pick,
+	documents: Doc<"materials">[] = [],
+): string {
 	return [
 		"(Note from the app, not from the learner: they pressed Start on the step you agreed on the home screen. Open the lesson on it now, in one short line, then your first question.)",
 		`Step: ${step.title}`,
@@ -383,6 +407,12 @@ export function lessonOpening(step: Pick): string {
 			? [`Time: about ${step.minutes} minutes; keep the lesson to it.`]
 			: []),
 		...(step.scope ? [`Scope: ${step.scope}`] : []),
+		...(documents.length
+			? [
+					"Documents they gave you on the home screen. Read what this step needs before you teach from one:",
+					...documents.map((d) => `- ${described(d)}`),
+				]
+			: []),
 	].join("\n");
 }
 
@@ -421,7 +451,7 @@ export const startLesson = mutation({
 			visit.trial ? "trial" : visit.provider,
 		);
 		const threadId = await createLesson(ctx, visit.userId, payer, {
-			note: lessonOpening(proposal.pick),
+			note: lessonOpening(proposal.pick, await documentsIn(ctx.db, visit)),
 			title: proposal.pick.title,
 		});
 		await ctx.db.patch(visit._id, {

@@ -12,12 +12,13 @@ import {
 	type MutationCtx,
 } from "./_generated/server.js";
 import { type Conversation, checkPayer } from "./conversations.ts";
+import { documentTools } from "./documentTools.ts";
 import { required } from "./env.ts";
 import { openKey } from "./keys.ts";
 import { onCallUsage, onRawCall } from "./logs.ts";
 import { trialModel, tutorModel, tutorModelId } from "./models.ts";
 import { profileSection } from "./profile.ts";
-import { homeInstructions, tutorInstructions } from "./prompt.ts";
+import { homeInstructions, reading, tutorInstructions } from "./prompt.ts";
 import { tutorContext } from "./recall.ts";
 import { namingRefusals } from "./refusals.ts";
 import { scriptedTutor } from "./scripted.ts";
@@ -57,11 +58,12 @@ export const tutor = new Agent(components.agent, {
 	instructions: tutorInstructions,
 	languageModel: mockModel({ doGenerate: noModel, doStream: noModel }),
 	tools: tutorTools,
-	// A turn may call a few tools before it answers. A question on screen is its answer: the
-	// tutor waits for the learner instead of talking on. So is a reply that files its notes
-	// after its words: another call to the model would only add waiting.
+	// A turn may call some tools before it answers: for a question about a book it can skim, search,
+	// read and look. A question on screen is its answer: the tutor waits for the learner instead of
+	// talking on. So is a reply that files its notes after its words: another call to the model
+	// would only add waiting.
 	stopWhen: [
-		stepCountIs(6),
+		stepCountIs(12),
 		({ steps }) => {
 			const last = steps.at(-1);
 			return (
@@ -124,21 +126,30 @@ export const reply = tutor.generateAction<object, DataModel, ToolSet>({
 		const shown: { goal: string | null; examDate: string | null } =
 			await ctx.runQuery(internal.profile.ofUser, { userId: found.userId });
 		const home = found.place === "home";
+		const library: boolean = await ctx.runQuery(internal.documents.any, {
+			userId: found.userId,
+		});
 		return {
 			model: namingRefusals(await modelFor(ctx, found)),
 			// The profile goes last: it changes rarely, and only the end of the instructions.
 			instructions: [
 				home ? homeInstructions : tutorInstructions,
+				library && reading,
 				profileSection(shown),
 			]
 				.filter(Boolean)
 				.join("\n\n"),
 			// The home chat plans and remembers but never grades: grades come from lessons.
 			tools: home
-				? { ...homeTools, search_sources: searchForTurn() }
+				? {
+						...homeTools,
+						search_sources: searchForTurn(),
+						...(library ? documentTools : {}),
+					}
 				: {
 						...tutorTools,
 						search_sources: searchForTurn(),
+						...(library ? documentTools : {}),
 						...(process.env.FLAWLEZZ_NETWORK_DESK === "1"
 							? { network_desk: networkDesk }
 							: {}),

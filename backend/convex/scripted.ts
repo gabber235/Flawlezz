@@ -154,6 +154,31 @@ export const scriptedJudge = (keep: number[]): LanguageModelV4 => {
 	return model;
 };
 
+/** Every prompt the scripted indexer was sent, newest last. */
+export const scriptedIndexPrompts: LanguageModelV4Prompt[] = [];
+
+/** An indexer that names every section after the pages it was given. */
+export const scriptedIndexer = (): LanguageModelV4 => {
+	const model = mockModel({});
+	model.doGenerate = (options) => {
+		scriptedIndexPrompts.push(options.prompt);
+		const pages = [
+			...JSON.stringify(options.prompt).matchAll(
+				/\[(?:page|slide|part) (\d+)\]/g,
+			),
+		].map(([, number]) => number);
+		const found = {
+			title: `About ${pages.join(", ")}`,
+			summary: "What it says.",
+			ideas: [`An idea (${pages[0]})`],
+		};
+		return mockModel({
+			content: [{ type: "text", text: JSON.stringify(found) }],
+		}).doGenerate(options);
+	};
+	return model;
+};
+
 /** Every prompt the scripted web search was sent, newest last. */
 export const scriptedWebPrompts: LanguageModelV4Prompt[] = [];
 

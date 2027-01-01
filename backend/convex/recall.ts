@@ -25,6 +25,7 @@ import type { Conversation } from "./conversations.ts";
 import { required } from "./env.ts";
 import { openKey } from "./keys.ts";
 import { embedModel, judgeModel } from "./models.ts";
+import { withPagesInView } from "./pagesInView.ts";
 import { turnOf, withVoice } from "./recordings.ts";
 import type { Provider } from "./schema.ts";
 import { scriptedEmbed, scriptedJudge } from "./scripted.ts";
@@ -38,7 +39,7 @@ type Recalled = { turn: string; kept: Id<"notes">[]; text: string };
 
 /** Records a helper call's tokens and cost, charged to the lesson's trial if it has one. */
 type Meter = (
-	kind: "judge" | "embed",
+	kind: "judge" | "embed" | "index",
 	model: string,
 	usage: {
 		inputTokens?: number | undefined;
@@ -494,7 +495,8 @@ export const tutorContext: ContextHandler = async (ctx, args) => {
 		const said = spoken && m === prompt ? spoken : m;
 		return text ? withNotes(said, text) : said;
 	});
+	const inView = await withPagesInView(ctx, placed);
 	return opening?.material && !allMessages.some(isOpening)
-		? [reopened(opening.text), ...placed]
-		: placed;
+		? [reopened(opening.text), ...inView]
+		: inView;
 };

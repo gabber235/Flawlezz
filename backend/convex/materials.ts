@@ -1,27 +1,49 @@
-// Study materials: texts a learner saved in their Library to learn from. The app extracts the
-// plain text; only that and a title are kept. "Study this" starts a lesson the tutor opens on
-// one of them.
+// Study materials: what a learner keeps in their Library to learn from. A text is one they pasted.
+// A document is a whole file: the app reads the text of its pages, and a PDF is kept as well, so
+// the tutor can look at a page. "Study this" starts a lesson the tutor opens on one of them.
 
 import { ConvexError, v } from "convex/values";
+import { internal } from "./_generated/api.js";
 import type { Doc } from "./_generated/dataModel.js";
-import { mutation, type QueryCtx, query } from "./_generated/server.js";
+import {
+	action,
+	internalMutation,
+	mutation,
+	type QueryCtx,
+	query,
+} from "./_generated/server.js";
 import { signedIn } from "./auth.ts";
 import { payerFor } from "./conversations.ts";
 import { createLesson } from "./lessons.ts";
-import { materialOpening, ownMaterial, textOf } from "./references.ts";
-import { provider } from "./schema.ts";
+import {
+	materialOpening,
+	ownMaterial,
+	pagesOf,
+	shownOf,
+	textOf,
+} from "./references.ts";
+import { provider, unit } from "./schema.ts";
 
 /**
- * What a Library holds, counted in Unicode code points. A lesson sends its whole text to the
- * model on every turn, so `textChars` also bounds what a turn costs: about 10,000 tokens of
- * English. The totals are checked only when a material is added, so lowering one never takes
- * anything away.
+ * What a Library holds, counted in Unicode code points. A lesson sends a whole text to the model
+ * on every turn, so `textChars` also bounds what a turn costs: about 10,000 tokens of English. A
+ * document has limits of its own. The totals are checked only when a material is added, so
+ * lowering one never takes anything away.
  */
 export const limits = {
 	titleChars: 120,
 	textChars: 40_000,
-	count: 100,
-	totalChars: 1_000_000,
+	count: 300,
+	totalChars: 30_000_000,
+};
+
+export const documentLimits = {
+	pages: 3000,
+	// What one mutation can take in, with room to spare. A thick textbook is about 2 MB.
+	textBytes: 8 * 1024 * 1024,
+	// A page is one row, which holds less than 1 MiB. No page to read comes near this.
+	pageChars: 200_000,
+	fileBytes: 100 * 1024 * 1024,
 };
 
 const length = (text: string) => Array.from(text).length;
@@ -65,13 +87,17 @@ const summary = v.object({
 	title: v.string(),
 	chars: v.number(),
 	createdAt: v.number(),
+	unit: v.optional(unit),
+	pages: v.optional(v.number()),
 });
+type Summary = typeof summary.type;
 
-const summaryOf = (m: Doc<"materials">): typeof summary.type => ({
+const summaryOf = (m: Doc<"materials">): Summary => ({
 	id: m._id,
 	title: m.title,
 	chars: m.chars,
 	createdAt: m._creationTime,
+	...(m.pages ? { unit: m.unit, pages: m.pages } : {}),
 });
 
 const ofLearner = (ctx: QueryCtx, userId: string) =>
@@ -81,6 +107,14 @@ const ofLearner = (ctx: QueryCtx, userId: string) =>
 		.order("desc")
 		// Bounded by limits.count, which create enforces.
 		.collect();
+
+/** Refuses `chars` more when the Library has no room for them. */
+function checkRoom(kept: Doc<"materials">[], chars: number): void {
+	const total = kept.reduce((sum, m) => sum + m.chars, chars);
+	if (kept.length >= limits.count || total > limits.totalChars) {
+		throw new ConvexError("Your Library is full: remove a material first");
+	}
+}
 
 /**
  * Saves a text in the learner's Library and returns its row as in list. Refused, never cut, when
@@ -104,18 +138,14 @@ export const create = mutation({
 			)
 			.unique();
 		if (saved) {
-			const old = await textOf(ctx.db, saved._id);
-			if (saved.title !== title || old.text !== text) {
+			const old = saved.pages ? null : await textOf(ctx.db, saved._id);
+			if (saved.title !== title || old?.text !== text) {
 				throw new ConvexError("That save key was used for another material");
 			}
 			return summaryOf(saved);
 		}
 		const chars = length(text);
-		const kept = await ofLearner(ctx, userId);
-		const total = kept.reduce((sum, m) => sum + m.chars, chars);
-		if (kept.length >= limits.count || total > limits.totalChars) {
-			throw new ConvexError("Your Library is full: remove a material first");
-		}
+		checkRoom(await ofLearner(ctx, userId), chars);
 		const id = await ctx.db.insert("materials", {
 			userId,
 			saveKey,
@@ -123,6 +153,122 @@ export const create = mutation({
 			chars,
 		});
 		await ctx.db.insert("materialTexts", { materialId: id, text });
+		const added = await ctx.db.get("materials", id);
+		if (!added) throw new Error(`Material ${id} was not saved`);
+		return summaryOf(added);
+	},
+});
+
+/** Where the app posts a PDF, for addDocument to name. It works once, within an hour. */
+export const uploadUrl = mutation({
+	args: {},
+	returns: v.string(),
+	handler: async (ctx) => {
+		await signedIn(ctx);
+		return await ctx.storage.generateUploadUrl();
+	},
+});
+
+const documentArgs = {
+	saveKey: v.string(),
+	title: v.string(),
+	unit,
+	/** The text of every page in order, empty where a page has none. */
+	pages: v.array(v.string()),
+	/** The original PDF. */
+	file: v.optional(v.id("_storage")),
+};
+
+/**
+ * Keeps a whole document and returns its row as in list. Nothing reads it yet: the tutor decides
+ * what to read. `saveKey` is as in create. The same PDF under the same name is kept once, and a
+ * refused one is deleted.
+ */
+export const addDocument = action({
+	args: documentArgs,
+	returns: summary,
+	handler: async (ctx, args): Promise<Summary> => {
+		const userId = await signedIn(ctx);
+		try {
+			return await ctx.runMutation(internal.materials.keepDocument, {
+				...args,
+				userId,
+			});
+		} catch (error) {
+			// Only a refusal is sure to have kept nothing.
+			if (args.file && error instanceof ConvexError) {
+				await ctx.storage.delete(args.file);
+			}
+			throw error;
+		}
+	},
+});
+
+/** A file's name as a title: cut, never refused, since the learner did not type it. */
+const documentTitle = (name: string) =>
+	materialTitle(
+		Array.from(cleaned(name)).slice(0, limits.titleChars).join("") ||
+			"Document",
+	);
+
+export const keepDocument = internalMutation({
+	args: { ...documentArgs, userId: v.string() },
+	returns: summary,
+	handler: async (ctx, { userId, saveKey, unit, file, ...args }) => {
+		checkKey("save", saveKey);
+		const title = documentTitle(args.title);
+		const pages = args.pages.map((page) =>
+			cleaned(page).slice(0, documentLimits.pageChars),
+		);
+		const blank = pages.filter((page) => !page).length;
+		if (!pages.length || (blank === pages.length && !file)) {
+			throw new ConvexError("This document has nothing to read");
+		}
+		const size = new TextEncoder().encode(pages.join("")).byteLength;
+		const stored = file && (await ctx.db.system.get("_storage", file));
+		if (file && !stored) throw new ConvexError("Upload this document again");
+		if (
+			pages.length > documentLimits.pages ||
+			size > documentLimits.textBytes ||
+			(stored && stored.size > documentLimits.fileBytes)
+		) {
+			throw new ConvexError("This document is too long");
+		}
+		const chars = pages.reduce((sum, page) => sum + length(page), 0);
+
+		const kept = await ofLearner(ctx, userId);
+		let same = kept.find((m) => m.saveKey === saveKey);
+		if (!same && stored) {
+			for (const m of kept) {
+				if (!m.file || m.title !== title || m.chars !== chars) continue;
+				const other = await ctx.db.system.get("_storage", m.file);
+				if (other?.sha256 === stored.sha256) same = m;
+			}
+		}
+		if (same) {
+			if (file && file !== same.file) await ctx.storage.delete(file);
+			return summaryOf(same);
+		}
+		checkRoom(kept, chars);
+
+		const id = await ctx.db.insert("materials", {
+			userId,
+			saveKey,
+			title,
+			chars,
+			unit,
+			pages: pages.length,
+			...(blank ? { blank } : {}),
+			...(file ? { file } : {}),
+		});
+		for (const [i, text] of pages.entries()) {
+			await ctx.db.insert("materialPages", {
+				materialId: id,
+				userId,
+				number: i + 1,
+				text,
+			});
+		}
 		const added = await ctx.db.get("materials", id);
 		if (!added) throw new Error(`Material ${id} was not saved`);
 		return summaryOf(added);
@@ -150,7 +296,13 @@ export const list = query({
 	},
 });
 
-/** One of the learner's materials with its text, or null when it is not in their Library. */
+// How much of a document the Library shows. Nobody reads a book there.
+const readable = 100_000;
+
+/**
+ * One of the learner's materials with its text, or null when it is not in their Library. Of a
+ * long document it is only the beginning.
+ */
 export const get = query({
 	args: { id: v.id("materials") },
 	returns: v.union(v.object({ ...summary.fields, text: v.string() }), v.null()),
@@ -158,15 +310,28 @@ export const get = query({
 		const userId = await signedIn(ctx);
 		const material = await ownMaterial(ctx.db, userId, args.id);
 		if (!material) return null;
-		const { text } = await textOf(ctx.db, material._id);
-		return { ...summaryOf(material), text };
+		if (!material.pages) {
+			const { text } = await textOf(ctx.db, material._id);
+			return { ...summaryOf(material), text };
+		}
+		const name = { page: "Page", slide: "Slide", part: "Part" }[
+			material.unit ?? "page"
+		];
+		const shown: string[] = [];
+		let size = 0;
+		for await (const page of pagesOf(ctx.db, material._id)) {
+			if (size >= readable) break;
+			size += page.text.length;
+			if (page.text) shown.push(`## ${name} ${page.number}\n\n${page.text}`);
+		}
+		return { ...summaryOf(material), text: shown.join("\n\n") };
 	},
 });
 
 /**
- * Deletes a material's title and text from the Library; doing it again does nothing. Lessons
- * already started on it go on: each keeps its own hidden copy of the title and text in its
- * thread, and logged model calls hold it as any lesson's do (convex/logs.ts).
+ * Deletes a material from the Library: at once for the learner, and then a document's pages and
+ * file in steps. Doing it again does nothing. Lessons already started on it go on with what the
+ * tutor read: that stays in their threads, and in logged model calls (convex/logs.ts).
  */
 export const remove = mutation({
 	args: { id: v.id("materials") },
@@ -175,9 +340,42 @@ export const remove = mutation({
 		const userId = await signedIn(ctx);
 		const material = await ownMaterial(ctx.db, userId, args.id);
 		if (!material) return null;
-		const { _id: textId } = await textOf(ctx.db, material._id);
-		await ctx.db.delete("materialTexts", textId);
+		if (material.pages) {
+			if (material.file) await ctx.storage.delete(material.file);
+			await ctx.scheduler.runAfter(0, internal.materials.clear, {
+				materialId: material._id,
+			});
+		} else {
+			const { _id: textId } = await textOf(ctx.db, material._id);
+			await ctx.db.delete("materialTexts", textId);
+		}
 		await ctx.db.delete("materials", material._id);
+		return null;
+	},
+});
+
+const batch = 200;
+
+/** Deletes the pages of a removed document, what was drawn of them, and its index. */
+export const clear = internalMutation({
+	args: { materialId: v.id("materials") },
+	returns: v.null(),
+	handler: async (ctx, { materialId }) => {
+		const pages = await pagesOf(ctx.db, materialId).take(batch);
+		for (const page of pages) {
+			if (page.picture) await ctx.storage.delete(page.picture);
+			await ctx.db.delete("materialPages", page._id);
+		}
+		const sections = await ctx.db
+			.query("materialSections")
+			.withIndex("by_material", (q) => q.eq("materialId", materialId))
+			.take(batch);
+		for (const { _id } of sections) {
+			await ctx.db.delete("materialSections", _id);
+		}
+		if (pages.length === batch || sections.length === batch) {
+			await ctx.scheduler.runAfter(0, internal.materials.clear, { materialId });
+		}
 		return null;
 	},
 });
@@ -217,11 +415,10 @@ export const study = mutation({
 			throw new ConvexError("This material is not in your Library");
 		}
 		const payer = await payerFor(ctx.db, userId, args.provider);
-		const { text } = await textOf(ctx.db, material._id);
 		const ask = args.ask?.trim();
 		const threadId = await createLesson(ctx, userId, payer, {
 			note: materialOpening(
-				{ title: material.title, text },
+				await shownOf(ctx.db, material),
 				crypto.randomUUID(),
 				Boolean(ask),
 			),
