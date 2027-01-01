@@ -84,6 +84,60 @@ export const list = internalQuery({
 	},
 });
 
+/** What the index says of each part of a document. */
+function indexOf(unit: string, sections: Doc<"materialSections">[]): string {
+	const lines: string[] = [];
+	let size = 0;
+	for (const { first, last, found } of sections) {
+		if (!found) continue;
+		const ideas = found.ideas.length
+			? ` Ideas: ${found.ideas.join("; ")}.`
+			: "";
+		const line = `${unit}s ${first} to ${last}: ${found.title}. ${found.summary}${ideas}`;
+		size += line.length;
+		if (size > most.read) {
+			lines.push(`Stopped before ${unit} ${first}. Go on from there.`);
+			break;
+		}
+		lines.push(line);
+	}
+	const missing = sections.filter((s) => !s.found).length;
+	return [
+		strangers,
+		"Written when this was indexed:",
+		...lines,
+		...(missing
+			? [`${missing} of ${sections.length} parts are not indexed yet.`]
+			: []),
+	].join("\n");
+}
+
+/** The first words of each page, shorter the more pages there are. */
+async function firstWords(
+	db: DatabaseReader,
+	material: Doc<"materials">,
+	from: number,
+	to: number,
+): Promise<string> {
+	const unit = material.unit ?? "page";
+	const end = Math.min(to, from + most.skimmedPages - 1);
+	const room = Math.min(
+		most.line,
+		Math.floor(most.skimmed / (end - from + 1)) - 8,
+	);
+	const lines: string[] = [];
+	for await (const page of pagesOf(db, material._id, from, end)) {
+		const start = page.text.slice(0, room * 2).replace(/\s+/g, " ");
+		lines.push(`${page.number}: ${start.slice(0, room) || wordless(material)}`);
+	}
+	return [
+		strangers,
+		`The first words of each ${unit}:`,
+		...lines,
+		...(end < to ? [`Go on from ${unit} ${end + 1}.`] : []),
+	].join("\n");
+}
+
 /**
  * A quick look through a document. One the tutor indexed shows what each part is about, and any
  * other the first words of each page, which are its headings more often than not.
@@ -109,50 +163,9 @@ export const skim = internalQuery({
 		const sections = (await sectionsOf(ctx.db, material._id)).filter(
 			(s) => s.last >= from && s.first <= to,
 		);
-		const indexed = sections.filter((s) => s.found);
-		if (indexed.length) {
-			const lines: string[] = [];
-			let size = 0;
-			for (const { first, last, found } of indexed) {
-				if (!found) continue;
-				const line = `${unit}s ${first} to ${last}: ${found.title}. ${found.summary}${
-					found.ideas.length ? ` Ideas: ${found.ideas.join("; ")}.` : ""
-				}`;
-				size += line.length;
-				if (size > most.read) {
-					lines.push(`Stopped before ${unit} ${first}. Go on from there.`);
-					break;
-				}
-				lines.push(line);
-			}
-			const missing = sections.length - indexed.length;
-			return [
-				strangers,
-				"Written when this was indexed:",
-				...lines,
-				...(missing
-					? [`${missing} of ${sections.length} parts are not indexed yet.`]
-					: []),
-			].join("\n");
-		}
-		const end = Math.min(to, from + most.skimmedPages - 1);
-		const room = Math.min(
-			most.line,
-			Math.floor(most.skimmed / (end - from + 1)) - 8,
-		);
-		const lines: string[] = [];
-		for await (const page of pagesOf(ctx.db, material._id, from, end)) {
-			const start = page.text.slice(0, room * 2).replace(/\s+/g, " ");
-			lines.push(
-				`${page.number}: ${start.slice(0, room) || wordless(material)}`,
-			);
-		}
-		return [
-			strangers,
-			`The first words of each ${unit}:`,
-			...lines,
-			...(end < to ? [`Go on from ${unit} ${end + 1}.`] : []),
-		].join("\n");
+		return sections.some((s) => s.found)
+			? indexOf(unit, sections)
+			: await firstWords(ctx.db, material, from, to);
 	},
 });
 

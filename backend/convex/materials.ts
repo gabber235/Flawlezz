@@ -4,10 +4,11 @@
 
 import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api.js";
-import type { Doc } from "./_generated/dataModel.js";
+import type { Doc, Id } from "./_generated/dataModel.js";
 import {
 	action,
 	internalMutation,
+	type MutationCtx,
 	mutation,
 	type QueryCtx,
 	query,
@@ -211,40 +212,67 @@ const documentTitle = (name: string) =>
 			"Document",
 	);
 
+/** The cleaned pages of a document and its stored file, or a refusal when it cannot be kept. */
+async function checkedDocument(
+	ctx: MutationCtx,
+	texts: string[],
+	file?: Id<"_storage">,
+) {
+	const pages = texts.map((page) =>
+		cleaned(page).slice(0, documentLimits.pageChars),
+	);
+	const blank = pages.filter((page) => !page).length;
+	if (!pages.length || (blank === pages.length && !file)) {
+		throw new ConvexError("This document has nothing to read");
+	}
+	const stored = file && (await ctx.db.system.get("_storage", file));
+	if (file && !stored) throw new ConvexError("Upload this document again");
+	const size = new TextEncoder().encode(pages.join("")).byteLength;
+	if (
+		pages.length > documentLimits.pages ||
+		size > documentLimits.textBytes ||
+		(stored && stored.size > documentLimits.fileBytes)
+	) {
+		throw new ConvexError("This document is too long");
+	}
+	return { pages, blank, stored };
+}
+
+/** The first of these documents whose original is this very file. */
+async function samePdf(
+	ctx: MutationCtx,
+	materials: Doc<"materials">[],
+	sha256: string,
+): Promise<Doc<"materials"> | undefined> {
+	for (const m of materials) {
+		const other = m.file && (await ctx.db.system.get("_storage", m.file));
+		if (other && other.sha256 === sha256) return m;
+	}
+	return undefined;
+}
+
 export const keepDocument = internalMutation({
 	args: { ...documentArgs, userId: v.string() },
 	returns: summary,
 	handler: async (ctx, { userId, saveKey, unit, file, ...args }) => {
 		checkKey("save", saveKey);
 		const title = documentTitle(args.title);
-		const pages = args.pages.map((page) =>
-			cleaned(page).slice(0, documentLimits.pageChars),
+		const { pages, blank, stored } = await checkedDocument(
+			ctx,
+			args.pages,
+			file,
 		);
-		const blank = pages.filter((page) => !page).length;
-		if (!pages.length || (blank === pages.length && !file)) {
-			throw new ConvexError("This document has nothing to read");
-		}
-		const size = new TextEncoder().encode(pages.join("")).byteLength;
-		const stored = file && (await ctx.db.system.get("_storage", file));
-		if (file && !stored) throw new ConvexError("Upload this document again");
-		if (
-			pages.length > documentLimits.pages ||
-			size > documentLimits.textBytes ||
-			(stored && stored.size > documentLimits.fileBytes)
-		) {
-			throw new ConvexError("This document is too long");
-		}
 		const chars = pages.reduce((sum, page) => sum + length(page), 0);
 
 		const kept = await ofLearner(ctx, userId);
-		let same = kept.find((m) => m.saveKey === saveKey);
-		if (!same && stored) {
-			for (const m of kept) {
-				if (!m.file || m.title !== title || m.chars !== chars) continue;
-				const other = await ctx.db.system.get("_storage", m.file);
-				if (other?.sha256 === stored.sha256) same = m;
-			}
-		}
+		const same =
+			kept.find((m) => m.saveKey === saveKey) ??
+			(stored &&
+				(await samePdf(
+					ctx,
+					kept.filter((m) => m.title === title && m.chars === chars),
+					stored.sha256,
+				)));
 		if (same) {
 			if (file && file !== same.file) await ctx.storage.delete(file);
 			return summaryOf(same);

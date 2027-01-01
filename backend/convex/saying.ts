@@ -39,6 +39,30 @@ const most = {
 	message: 10,
 };
 
+/** The pictures and the texts and documents of a message, whichever app sent it. */
+function brought(args: Said) {
+	const pictures = args.pictures ?? (args.picture ? [args.picture] : []);
+	const materials = args.materials ?? (args.material ? [args.material] : []);
+	const ids = [...new Set(materials)];
+	if (ids.length > most.message) {
+		throw new ConvexError("These are too many documents for one message");
+	}
+	return { pictures, ids };
+}
+
+/** Refuses a text that the conversation has no room for. */
+function checkTexts(
+	{ added = [], launch }: { added?: Added; launch?: unknown },
+	materials: { document?: Id<"materials"> }[],
+) {
+	const isText = (a: { document?: Id<"materials"> }) => !a.document;
+	const held = added.filter(isText).length + (launch ? 1 : 0);
+	const more = materials.filter(isText).length;
+	if (more && held + more > most.texts) {
+		throw new ConvexError("This lesson already has three texts");
+	}
+}
+
 /**
  * Saves a message through `save`, whose second argument says whether the tutor answers it.
  * Returns the learner's message and everything added to the conversation so far.
@@ -57,13 +81,7 @@ export async function say(
 		answered: boolean,
 	) => Promise<{ messageId: string }>,
 ): Promise<{ messageId: string; added: Added }> {
-	const pictures = args.pictures ?? (args.picture ? [args.picture] : []);
-	const ids = [
-		...new Set(args.materials ?? (args.material ? [args.material] : [])),
-	];
-	if (ids.length > most.message) {
-		throw new ConvexError("These are too many documents for one message");
-	}
+	const { pictures, ids } = brought(args);
 	const added = [...(conversation.added ?? [])];
 	// A note goes in without the tag of a learner's message: recall would search with, embed and
 	// judge all of it.
@@ -71,12 +89,7 @@ export async function say(
 		const materials = await Promise.all(
 			ids.map((id) => addable(ctx, conversation.userId, id)),
 		);
-		const texts =
-			[...added, ...materials].filter((a) => !a.document).length +
-			(conversation.launch ? 1 : 0);
-		if (texts > most.texts && materials.some((m) => !m.document)) {
-			throw new ConvexError("This lesson already has three texts");
-		}
+		checkTexts(conversation, materials);
 		const noteIds: string[] = [];
 		for (const [i, { note }] of materials.entries()) {
 			const last = i === materials.length - 1;
