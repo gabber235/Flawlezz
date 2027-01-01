@@ -3,6 +3,7 @@ import 'package:learner_ui/home.dart';
 import 'package:learner_ui/history.dart';
 import 'package:learner_ui/lesson.dart';
 import 'package:learner_ui/sign_in.dart';
+import 'package:learner_ui/update_note.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visual_kit/visual_kit.dart' show StagePalette;
 
@@ -14,9 +15,22 @@ enum HomeFrame {
   greeting,
   plan,
   unavailable,
+  update,
   history,
   emptyHistory,
   historyUnavailable,
+}
+
+/// Restarting fails here, which shows what the note says then.
+class _Update implements Updates {
+  @override
+  final ValueNotifier<bool> ready = ValueNotifier(true);
+
+  @override
+  Future<void> restart() async => throw Exception();
+
+  @override
+  void putAway() => ready.value = false;
 }
 
 class HomePreview extends StatefulWidget {
@@ -28,6 +42,7 @@ class HomePreview extends StatefulWidget {
 }
 
 class _HomePreviewState extends State<HomePreview> {
+  late final updates = widget.frame == HomeFrame.update ? _Update() : null;
   final draft = TextEditingController();
   final lessonDraft = TextEditingController();
   late bool offline = widget.frame == HomeFrame.unavailable;
@@ -209,46 +224,50 @@ class _HomePreviewState extends State<HomePreview> {
               selected = null;
             }),
           )
-        : HomeStage(
-            payment: 'Trial',
-            turns: List.of(turns),
-            draft: draft,
-            proposal: topic == null
-                ? null
-                : (
-                    id: 'fixture',
-                    pick: topic!,
-                    scope: short ? 'One pair of trees' : 'Two samples',
-                    minutes: short ? 5 : 15,
-                    alternatives: [
-                      if (!short) topic == averages ? plots : averages,
-                    ],
-                  ),
-            send: offline ? null : send,
-            start: () => setState(() => lesson = true),
-            history: () => setState(() => history = true),
-            library: () => setState(() => library = true),
-            memory: () => setState(() => memory = true),
-            connections: () => setState(() => settings = true),
-            notice: offline
-                ? 'Your tutor can’t be reached. Trying again…'
-                : null,
-            manual: offline ? () => setState(() => lesson = true) : null,
-            retry: offline
-                ? () => setState(() {
-                    offline = false;
-                    turns.add((
-                      speaker: Speaker.tutor,
-                      text: 'What are you studying?',
-                      activity: null,
-                      question: null,
-                      added: const Added(),
-                      streaming: false,
-                      order: 0,
-                      step: 1,
-                    ));
-                  })
-                : null,
+        : UpdateNote(
+            updates: updates,
+            free: true,
+            child: HomeStage(
+              payment: 'Trial',
+              turns: List.of(turns),
+              draft: draft,
+              proposal: topic == null
+                  ? null
+                  : (
+                      id: 'fixture',
+                      pick: topic!,
+                      scope: short ? 'One pair of trees' : 'Two samples',
+                      minutes: short ? 5 : 15,
+                      alternatives: [
+                        if (!short) topic == averages ? plots : averages,
+                      ],
+                    ),
+              send: offline ? null : send,
+              start: () => setState(() => lesson = true),
+              history: () => setState(() => history = true),
+              library: () => setState(() => library = true),
+              memory: () => setState(() => memory = true),
+              connections: () => setState(() => settings = true),
+              notice: offline
+                  ? 'Your tutor can’t be reached. Trying again…'
+                  : null,
+              manual: offline ? () => setState(() => lesson = true) : null,
+              retry: offline
+                  ? () => setState(() {
+                      offline = false;
+                      turns.add((
+                        speaker: Speaker.tutor,
+                        text: 'What are you studying?',
+                        activity: null,
+                        question: null,
+                        added: const Added(),
+                        streaming: false,
+                        order: 0,
+                        step: 1,
+                      ));
+                    })
+                  : null,
+            ),
           ),
   );
 }

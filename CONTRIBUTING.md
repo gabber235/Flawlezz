@@ -43,7 +43,7 @@ Run the [app](app/README.md) against a [backend](backend/README.md) deployment, 
 
 ## Commits
 
-Commit and pull request titles are [Conventional Commits](https://www.conventionalcommits.org), such as `feat: the tutor reads PDFs`. There is no release pipeline for the new app yet.
+Commit and pull request titles are [Conventional Commits](https://www.conventionalcommits.org), such as `feat: the tutor reads PDFs`. [Releases and updates](app/README.md#releases-and-updates) explains how a version reaches people.
 
 ## Where to look
 

@@ -1,0 +1,67 @@
+# Drafts a release of the version in app/pubspec.yaml: the archives for package managers, the
+# downloads for everyone else and the files with which those update themselves. Started by hand on
+# main: Actions, release, Run workflow.
+#
+# Nobody gets anything until a person writes the notes and publishes the draft. From then on every
+# app that updates itself finds it.
+name: release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    # Only who can write sees a draft, and a second one would be easy to publish by mistake.
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=v$(sed -nE 's/^version: ([0-9]+\.[0-9]+\.[0-9]+)\+[0-9]+[[:space:]]*$/\1/p' app/pubspec.yaml)
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "::error::$tag was released or drafted already. Raise the version in app/pubspec.yaml, or delete the draft."
+            exit 1
+          fi
+          echo "tag=$tag" >>"$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    uses: ./.github/workflows/preview.yml
+    secrets:
+      MAC_SIGNING_CERTIFICATE: ${{ secrets.MAC_SIGNING_CERTIFICATE }}
+      MAC_SIGNING_PASSWORD: ${{ secrets.MAC_SIGNING_PASSWORD }}
+
+  draft:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: flawlezz-preview-*
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          cat >notes.md <<'NOTES'
+          Download `Flawlezz.dmg` for Mac, `Flawlezz-win-Setup.exe` for Windows or `Flawlezz.AppImage` for Linux, unless you use a package manager and need one of the other archives.
+          NOTES
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
+            --title "$TAG" --notes-file notes.md preview/* installer/*

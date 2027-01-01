@@ -18,9 +18,7 @@ import 'drawing_sync.dart';
 class NetworkDraft {
   const NetworkDraft(this.storage, this.key, {this.sync});
   static const offline = NetworkDraft(
-    FlutterSecureStorage(
-      mOptions: MacOsOptions(usesDataProtectionKeychain: false),
-    ),
+    FlutterSecureStorage(),
     'flawlezz.network.offline',
   );
   final FlutterSecureStorage storage;

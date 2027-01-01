@@ -13,6 +13,6 @@ PRODUCT_BUNDLE_IDENTIFIER = com.flawlezz.learner
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 com.flawlezz. All rights reserved.
 
-// Keep a stable Keychain identity across local builds without requiring
+// Keep access to the microphone across local builds without requiring
 // the developer's signing certificate on CI or other Macs.
 #include? "Signing.local.xcconfig"

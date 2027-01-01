@@ -33,7 +33,6 @@ enum FluidModelStore {
     FileManager.default.fileExists(atPath: destination.path) ? destination : nil
   }
 
-  // Inside the app's sandbox container.
   private static let destination = URL.applicationSupportDirectory
     .appending(path: "Flawlezz/voice/fluid-speech-pro-coreml", directoryHint: .isDirectory)
 

@@ -2,7 +2,7 @@ name: learner
 description: Flawlezz learner app.
 resolution: workspace
 publish_to: "none"
-version: 0.6.0+3
+version: 0.7.0+4
 
 environment:
   sdk: ^3.10.0
@@ -17,6 +17,8 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_secure_storage: ^11.2.0
+  # lib/mac_store.dart takes the place of its Keychain.
+  flutter_secure_storage_platform_interface: ^2.1.1
   http: ^1.6.0
   image: ^4.15.1
   image_picker: ^1.2.4
