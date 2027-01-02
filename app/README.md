@@ -130,7 +130,7 @@ Keep the Xcode signature when copying the app. Machines without the local file r
 
 From the repository root run `app/tool/preview.sh` inside the development shell, or `devenv shell -- app/tool/preview.sh` from outside it on Linux. It builds for the current desktop OS using the two public EU development origins. It does not deploy the backend or publish a release. The manual [preview workflow](../.github/workflows/preview.yml) builds these on Linux, macOS and Windows, with the installers below, and keeps them for 14 days.
 
-The archive, build details and SHA-256 checksums go in `app/build/preview/`. Check the details for the commit, tree status and platform requirements. A Linux archive marked `-nix` uses the build machine’s Nix store. Extract it and run `learner` inside the extracted folder. The universal macOS preview requires macOS 14 or later, the oldest version FluidAudio supports. The macOS and Windows archives have no distribution signature. The version and build number come from [pubspec.yaml](pubspec.yaml).
+The archive, build details and SHA-256 checksums go in `app/build/preview/`. Check the details for the commit, tree status and platform requirements. A Linux archive marked `-nix` uses the build machine’s Nix store. Extract it and run `learner` inside the extracted folder. The universal macOS preview requires macOS 14 or later, the oldest version FluidAudio supports. The macOS and Windows archives have no distribution signature. The version comes from [pubspec.yaml](pubspec.yaml), and the build number from the version.
 
 ## Releases and updates
 
@@ -138,11 +138,11 @@ An app that no package manager looks after updates itself, with [Velopack](https
 
 Only the installers can do this. [tool/installer.sh](tool/installer.sh) adds Velopack’s library and the address of the releases to the app that `tool/preview.sh` built. Without that library there is nothing to update with. So the `.zip` and `.tar.gz` archives never update themselves, and a package manager should use those.
 
-To release:
+[release-please](https://github.com/googleapis/release-please) keeps a release pull request open with the next version and its changelog, both from the commits on `main`: `fix:` raises the last number and `feat:` the middle one. It skips commits that only touch something the app does not contain, such as the backend ([release-please-config.json](../release-please-config.json)).
 
-1. Raise the version in [pubspec.yaml](pubspec.yaml), on `main`.
-2. Run the [release workflow](../.github/workflows/release.yml). It builds and packs on all three systems, [checks that an installed app updates itself](tool/update_test.sh) and drafts a release.
-3. Write the notes and publish the draft. From then on every app that updates itself finds it, so this step is the one that reaches people.
+To release, merge that pull request. The [release workflow](../.github/workflows/release.yml) then tags the version, builds and packs on all three systems, [checks that an installed app updates itself](tool/update_test.sh) and publishes. **Merging it reaches people:** from then on every app that updates itself finds the new version.
+
+When a build or check fails, the release stays a draft and nobody gets it. Run the failed jobs again, or run the workflow by hand with the tag. If the code needs a fix, delete the draft and merge the fix; the next version carries it.
 
 Keep the files of the release as they are: the app needs `releases.<system>.json` and the `.nupkg` files.
 

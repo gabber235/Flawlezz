@@ -1,67 +1,109 @@
-# Drafts a release of the version in app/pubspec.yaml: the archives for package managers, the
-# downloads for everyone else and the files with which those update themselves. Started by hand on
-# main: Actions, release, Run workflow.
+# release-please keeps a release pull request open with the next version and its changelog, both
+# from the Conventional Commits on main (release-please-config.json). Merging it is what releases:
+# it tags the version and drafts its release, then the app is built and checked on all three
+# systems, and the release is published with its files. From then on every app that updates itself
+# finds it. When a build or check fails the release stays a draft, which reaches nobody.
 #
-# Nobody gets anything until a person writes the notes and publishes the draft. From then on every
-# app that updates itself finds it.
+# The release app (RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY) opens the pull request, so
+# that its checks start. Without it they start once somebody edits the title or the description.
+#
+# Run it by hand with the tag of a draft to build and publish that one again.
 name: release
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag of a draft to build and publish again, for example v0.8.0
+        required: true
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: release
+  cancel-in-progress: false
 
 jobs:
   version:
-    runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
-    # Only who can write sees a draft, and a second one would be easy to publish by mistake.
+    runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
+      issues: write
     outputs:
-      tag: ${{ steps.version.outputs.tag }}
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Create a release token for this repository
+        if: github.event_name == 'push' && vars.RELEASE_APP_CLIENT_ID != ''
+        id: release-app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
-          persist-credentials: false
-      - id: version
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+      - name: Release pull request, or the draft when it was merged
+        if: github.event_name == 'push'
+        id: release
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          token: ${{ steps.release-app.outputs.token || github.token }}
+      - name: What to build
+        id: tag
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag || steps.release.outputs.tag_name }}
         run: |
-          tag=v$(sed -nE 's/^version: ([0-9]+\.[0-9]+\.[0-9]+)\+[0-9]+[[:space:]]*$/\1/p' app/pubspec.yaml)
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "::error::$tag was released or drafted already. Raise the version in app/pubspec.yaml, or delete the draft."
+          if [ -z "$TAG" ]; then exit 0; fi
+          # A published release may be on people's computers already, so its files never change.
+          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" != true ]; then
+            echo "::error::$TAG is not a draft."
             exit 1
           fi
-          echo "tag=$tag" >>"$GITHUB_OUTPUT"
+          echo "tag=$TAG" >>"$GITHUB_OUTPUT"
 
   build:
     needs: version
+    if: needs.version.outputs.tag != ''
+    permissions:
+      contents: read
     uses: ./.github/workflows/preview.yml
+    with:
+      ref: refs/tags/${{ needs.version.outputs.tag }}
     secrets:
       MAC_SIGNING_CERTIFICATE: ${{ secrets.MAC_SIGNING_CERTIFICATE }}
       MAC_SIGNING_PASSWORD: ${{ secrets.MAC_SIGNING_PASSWORD }}
 
-  draft:
+  publish:
     needs: [version, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.version.outputs.tag }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: flawlezz-preview-*
           merge-multiple: true
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.version.outputs.tag }}
+      - name: Check that the files are of this version
         run: |
+          for system in linux osx win; do
+            test "v$(jq -r '.Assets[0].Version' "installer/releases.$system.json")" = "$TAG"
+          done
+      - name: Publish
+        run: |
+          gh release upload "$TAG" preview/* installer/* --clobber
           cat >notes.md <<'NOTES'
           Download `Flawlezz.dmg` for Mac, `Flawlezz-win-Setup.exe` for Windows or `Flawlezz.AppImage` for Linux, unless you use a package manager and need one of the other archives.
+
           NOTES
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
-            --title "$TAG" --notes-file notes.md preview/* installer/*
+          gh release view "$TAG" --json body --jq .body >>notes.md
+          gh release edit "$TAG" --notes-file notes.md --draft=false --latest

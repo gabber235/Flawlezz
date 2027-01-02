@@ -31,8 +31,8 @@ die() {
 }
 
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
-version=${1:-$(sed -nE 's/^version: ([0-9]+\.[0-9]+\.[0-9]+)\+[0-9]+[[:space:]]*$/\1/p' app/pubspec.yaml)}
-[ -n "$version" ] || die "app/pubspec.yaml needs a version like 1.2.3+4"
+version=${1:-$(sed -nE 's/^version: ([0-9]+\.[0-9]+\.[0-9]+)([[:space:]].*)?$/\1/p' app/pubspec.yaml)}
+[ -n "$version" ] || die "app/pubspec.yaml needs a version like 1.2.3"
 out=${2:-app/build/installer}
 
 case "$(uname -m)" in
