@@ -27,8 +27,11 @@ die() {
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 root=$PWD
 
-version=$(sed -nE 's/^version: ([0-9]+\.[0-9]+\.[0-9]+\+[0-9]+)[[:space:]]*$/\1/p' app/pubspec.yaml)
-[ -n "$version" ] || die "app/pubspec.yaml needs a version like 1.2.3+4"
+version=$(sed -nE 's/^version: ([0-9]+\.[0-9]+\.[0-9]+)([[:space:]].*)?$/\1/p' app/pubspec.yaml)
+[ -n "$version" ] || die "app/pubspec.yaml needs a version like 1.2.3"
+# A whole number that grows with the version, as the systems want beside it: 1.2.3 is 10203.
+IFS=. read -r major minor patch <<<"$version"
+build_number=$((major * 10000 + minor * 100 + patch))
 
 commit=$(git rev-parse HEAD)
 commit_time=$(git log -1 --format=%ct)
@@ -54,7 +57,7 @@ esac
 flutter pub get --enforce-lockfile
 (
   cd app
-  flutter build "$target" --release --no-pub \
+  flutter build "$target" --release --no-pub --build-number="$build_number" \
     --dart-define="CONVEX_URL=$cloud" --dart-define="CONVEX_SITE_URL=$site"
 )
 
@@ -97,8 +100,7 @@ for origin in "$cloud" "$site"; do
   grep -aqF "$origin" "$code" || die "$origin is not in $code"
 done
 
-# "+" is renamed by GitHub release uploads, which would break the names in the sums.
-name=flawlezz-${version/+/-build.}-$target-$arch
+name=flawlezz-$version-$target-$arch
 out=$root/app/build/preview
 mkdir -p "$out"
 
